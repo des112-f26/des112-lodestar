@@ -14,7 +14,7 @@
 <style>
 body{margin:0;background:#02061A}
 a{color:rgb(var(--ui))}a:hover{color:#FFFFFF}
-.sky{--fd:'Cinzel Decorative','Cinzel',Georgia,serif;--ft:'GFS Neohellenic','Trebuchet MS',sans-serif;--fl:'GFS Neohellenic','Trebuchet MS',sans-serif;--fb:'GFS Neohellenic','Trebuchet MS',sans-serif;font-synthesis:none;font-variant-numeric:lining-nums;--ui:206,216,255;--gc:206,216,255;--gcl:226,232,255;position:relative;height:100vh;min-height:600px;overflow:hidden;background:#02061A radial-gradient(ellipse 120% 90% at 50% 38%,#0A1036 0%,#060A26 45%,#02030E 100%);color:#ECEFFC;font-family:var(--fb);font-size:18px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+.sky{--fd:'Cinzel Decorative','Cinzel',Georgia,serif;--ft:'GFS Neohellenic','Trebuchet MS',sans-serif;--fl:'GFS Neohellenic','Trebuchet MS',sans-serif;--fb:'GFS Neohellenic','Trebuchet MS',sans-serif;font-synthesis:none;font-variant-numeric:lining-nums;--ui:206,216,255;--gc:206,216,255;--gcl:226,232,255;position:relative;height:100vh;height:100dvh;min-height:600px;min-height:min(600px,100dvh);overflow:hidden;background:#02061A radial-gradient(ellipse 120% 90% at 50% 38%,#0A1036 0%,#060A26 45%,#02030E 100%);color:#ECEFFC;font-family:var(--fb);font-size:18px;line-height:1.35;-webkit-tap-highlight-color:transparent}
 .sky *{box-sizing:border-box}
 .sky{word-spacing:-.14em}
 .sky.t-gilda,.sky.t-forum,.sky.t-cinzel{word-spacing:normal}
@@ -1235,7 +1235,7 @@ class Component extends DCLogic {
     this.save(goals, nextId);
   }
   // the how-it-works guide: shown on a first visit, and from the How it works button
-  openGuide() { this.setState({ guide: true }); this.later(() => { try { const el = document.getElementById('guide-go'); if (el) el.focus(); } catch (e) {} }, 60); }
+  openGuide() { this.setState({ guide: true }); this.later(() => { try { const el = document.getElementById('guide-go'); if (el) el.focus({ preventScroll: true }); } catch (e) {} }, 60); }
   closeGuide() {
     if (this.canStore) { try { window.localStorage.setItem('celestial-welcome-v1', '1'); } catch (e) {} }
     if (this.state.guide) this.setState({ guide: false });
@@ -4706,7 +4706,7 @@ class Component extends DCLogic {
       openNew: () => {
         this.closeGuide();
         this.setState({ nPick: false, panel: 'new', nTitle: '', nWhy: '', nStart: today, nStops: [{ id: 1, name: '' }, { id: 2, name: '' }, { id: 3, name: '' }], nNext: 4, nErr: '' });
-        this.later(() => { try { const el = document.getElementById('n-title'); if (el) el.focus(); } catch (e) {} }, 80);
+        this.later(() => { try { const el = document.getElementById('n-title'); if (el) el.focus({ preventScroll: true }); } catch (e) {} }, 80);
       },
       openBegin: () => {
         this.closeGuide();
@@ -4800,7 +4800,7 @@ class Component extends DCLogic {
       startChips: [
         { label: 'Today', val: today }, { label: 'Tomorrow', val: chipDate(1) }, { label: 'Next Monday', val: nextMonday }, { label: 'Not sure yet', val: '' }
       ].map((c) => ({ label: c.label, pressed: !s.nPick && s.nStart === c.val ? 'true' : 'false', pick: () => this.setState({ nStart: c.val, nPick: false }) }))
-        .concat([{ label: 'Pick a date', pressed: s.nPick ? 'true' : 'false', pick: () => { this.setState({ nPick: true, nStart: s.nStart || today }); this.later(() => { try { const el = document.getElementById('n-start'); if (el) el.focus(); } catch (e) {} }, 60); } }]),
+        .concat([{ label: 'Pick a date', pressed: s.nPick ? 'true' : 'false', pick: () => { this.setState({ nPick: true, nStart: s.nStart || today }); this.later(() => { try { const el = document.getElementById('n-start'); if (el) el.focus({ preventScroll: true }); } catch (e) {} }, 60); } }]),
       nStartNote: s.nStart ? (s.nStart === today ? 'Day 1 is today.' : this.dnum(s.nStart) < this.dnum(today) ? 'You began ' + this.between(s.nStart, today) + ' days ago.' : 'It begins ' + this.WEEK[this.weekday(s.nStart)] + ', ' + this.fmtDate(s.nStart) + '.') : 'No start date yet. It waits in your sky until you pick one.',
       ...(() => { const n = s.nStops.filter((x) => x.name.trim()).length, m = this.miniOf({ id: s.nextId, stops: Array.from({ length: n }, () => ({ done: false })) }); return { nTh: m.th, nSt: m.st, nCrestCls: 'crest forming ' + (n % 2 ? 'pa' : 'pb'), nCrestNote: n ? n + 1 + ' stars: ' + n + (n === 1 ? ' step' : ' steps') + ' and the goal itself' : 'One star for the goal itself. Each step adds another.' }; })(),
       nStops: s.nStops.map((x, i) => ({
@@ -4972,4 +4972,4 @@ class Component extends DCLogic {
 document.getElementById('root').className = Q.get('rc') || '';
 const props = {}; Q.forEach((v, k) => { if (k.startsWith('p_')) props[k.slice(2)] = v; });
 boot(Component, props);
-</script></body></html>
+</script><script>(function(){function fix(){[document.querySelector(".sky"),document.getElementById("root"),document.body,document.documentElement].forEach(function(s){if(s&&(s.scrollTop||s.scrollLeft)){s.scrollTop=0;s.scrollLeft=0}})}function fixAll(){fix();var vv=window.visualViewport;if((!vv||vv.height>=window.innerHeight-1)&&(window.scrollY||window.scrollX))window.scrollTo(0,0)}document.addEventListener("scroll",function(e){var t=e.target;if(t===document||t===document.body||t===document.documentElement||(t&&(t.id==="root"||(t.classList&&t.classList.contains("sky")))))fix()},true);document.addEventListener("focusout",function(){setTimeout(fixAll,60)});window.addEventListener("orientationchange",function(){setTimeout(fixAll,300)});if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){setTimeout(fixAll,60)})})();</script></body></html>

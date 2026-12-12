@@ -271,7 +271,7 @@ class Component extends DCLogic {
     this.save(goals, nextId);
   }
   // the how-it-works guide: shown on a first visit, and from the How it works button
-  openGuide() { this.setState({ guide: true }); this.later(() => { try { const el = document.getElementById('guide-go'); if (el) el.focus(); } catch (e) {} }, 60); }
+  openGuide() { this.setState({ guide: true }); this.later(() => { try { const el = document.getElementById('guide-go'); if (el) el.focus({ preventScroll: true }); } catch (e) {} }, 60); }
   closeGuide() {
     if (this.canStore) { try { window.localStorage.setItem('celestial-welcome-v1', '1'); } catch (e) {} }
     if (this.state.guide) this.setState({ guide: false });

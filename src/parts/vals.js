@@ -165,7 +165,7 @@
       openNew: () => {
         this.closeGuide();
         this.setState({ nPick: false, panel: 'new', nTitle: '', nWhy: '', nStart: today, nStops: [{ id: 1, name: '' }, { id: 2, name: '' }, { id: 3, name: '' }], nNext: 4, nErr: '' });
-        this.later(() => { try { const el = document.getElementById('n-title'); if (el) el.focus(); } catch (e) {} }, 80);
+        this.later(() => { try { const el = document.getElementById('n-title'); if (el) el.focus({ preventScroll: true }); } catch (e) {} }, 80);
       },
       openBegin: () => {
         this.closeGuide();
@@ -259,7 +259,7 @@
       startChips: [
         { label: 'Today', val: today }, { label: 'Tomorrow', val: chipDate(1) }, { label: 'Next Monday', val: nextMonday }, { label: 'Not sure yet', val: '' }
       ].map((c) => ({ label: c.label, pressed: !s.nPick && s.nStart === c.val ? 'true' : 'false', pick: () => this.setState({ nStart: c.val, nPick: false }) }))
-        .concat([{ label: 'Pick a date', pressed: s.nPick ? 'true' : 'false', pick: () => { this.setState({ nPick: true, nStart: s.nStart || today }); this.later(() => { try { const el = document.getElementById('n-start'); if (el) el.focus(); } catch (e) {} }, 60); } }]),
+        .concat([{ label: 'Pick a date', pressed: s.nPick ? 'true' : 'false', pick: () => { this.setState({ nPick: true, nStart: s.nStart || today }); this.later(() => { try { const el = document.getElementById('n-start'); if (el) el.focus({ preventScroll: true }); } catch (e) {} }, 60); } }]),
       nStartNote: s.nStart ? (s.nStart === today ? 'Day 1 is today.' : this.dnum(s.nStart) < this.dnum(today) ? 'You began ' + this.between(s.nStart, today) + ' days ago.' : 'It begins ' + this.WEEK[this.weekday(s.nStart)] + ', ' + this.fmtDate(s.nStart) + '.') : 'No start date yet. It waits in your sky until you pick one.',
       ...(() => { const n = s.nStops.filter((x) => x.name.trim()).length, m = this.miniOf({ id: s.nextId, stops: Array.from({ length: n }, () => ({ done: false })) }); return { nTh: m.th, nSt: m.st, nCrestCls: 'crest forming ' + (n % 2 ? 'pa' : 'pb'), nCrestNote: n ? n + 1 + ' stars: ' + n + (n === 1 ? ' step' : ' steps') + ' and the goal itself' : 'One star for the goal itself. Each step adds another.' }; })(),
       nStops: s.nStops.map((x, i) => ({
