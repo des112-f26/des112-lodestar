@@ -36,4 +36,4 @@ Sources for the cultural time examples are linked on the documentation website.
 
 ## How I used AI
 
-I designed Lodestar by writing prompts to Claude. Claude wrote the code for the app, drew the wordmark and redrew the icon from my hand sketch, looked up sources for three of my cultural examples, and built the documentation website from my research. The interviews, the choice of examples, the direction of the design and the decisions about what to keep were mine.
+I designed Lodestar by writing prompts to Claude. Claude wrote the code for the app, drew the wordmark and redrew the icon from my hand sketch, and built the documentation website from my research. The interviews, the choice of examples, the direction of the design and the decisions about what to keep were mine.

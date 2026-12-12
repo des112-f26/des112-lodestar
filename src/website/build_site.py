@@ -297,7 +297,7 @@ H.append('''<section id="reflection"><div class="wrap">
 <div class="slab c-lime rv"><p class="tag">What I would do next</p><p>What I would do next is get feedback from other users. Throughout the process of creating the project I would ask Claude at times to let me know if something was off, when I should have realized nothing is better than real human feedback.</p></div>
 </div>
 <div class="two">
-<div class="rv"><h3>How I used AI</h3><p>I designed Lodestar by writing prompts to Claude. Claude wrote the code for the app, drew the wordmark and redrew the icon from my hand sketch, looked up sources for three of my cultural examples, and built this website from my research. The interviews, the choice of examples, the direction of the design and the decisions about what to keep were mine.</p></div>
+<div class="rv"><h3>How I used AI</h3><p>I designed Lodestar by writing prompts to Claude. Claude wrote the code for the app, drew the wordmark and redrew the icon from my hand sketch, and built this website from my research. The interviews, the choice of examples, the direction of the design and the decisions about what to keep were mine.</p></div>
 <div class="rv"><h3>Links and credits</h3><p class="links"><a href="app/">Live demo</a><a href="%s">GitHub repo</a><a href="%s">Are.na board</a></p><p>Thank you to Kirsten Nalangan, Quan Nguyen, Connor Kuang, Nathan Thongpasith, Jonathan Ung and Anthony Nguyen for their time. Typefaces: GFS Neohellenic and Cinzel Decorative, from Google Fonts.</p></div>
 </div>
 </div></section>
