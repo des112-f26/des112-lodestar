@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sundial clock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&amp;family=Cinzel+Decorative:wght@700&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&amp;family=Forum&amp;family=GFS+Neohellenic:ital,wght@0,400;0,700;1,400;1,700&amp;family=Gilda+Display&amp;family=Playfair+Display:wght@700;900&amp;family=Tenor+Sans&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#02061A}
+a{color:rgb(var(--ui))}a:hover{color:#FFFFFF}
+.sky{--fd:'Cinzel Decorative','Cinzel',Georgia,serif;--ft:'GFS Neohellenic','Trebuchet MS',sans-serif;--fl:'GFS Neohellenic','Trebuchet MS',sans-serif;--fb:'GFS Neohellenic','Trebuchet MS',sans-serif;font-synthesis:none;font-variant-numeric:lining-nums;--ui:206,216,255;--gc:206,216,255;--gcl:226,232,255;position:relative;height:100vh;min-height:600px;overflow:hidden;background:#02061A radial-gradient(ellipse 120% 90% at 50% 38%,#0A1036 0%,#060A26 45%,#02030E 100%);color:#ECEFFC;font-family:var(--fb);font-size:18px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+.sky *{box-sizing:border-box}
+.sky{word-spacing:-.14em}
+.sky.t-gilda,.sky.t-forum,.sky.t-cinzel{word-spacing:normal}
+.sky.t-gilda{--ft:'Gilda Display',Georgia,serif;--fl:'Tenor Sans','Trebuchet MS',sans-serif;--fb:'EB Garamond',Georgia,serif}
+.sky.t-forum{--ft:'Forum',Georgia,serif;--fl:'Cinzel',Georgia,serif;--fb:'Cormorant Garamond',Georgia,serif}
+.sky.t-cinzel{--ft:'Cinzel',Georgia,serif;--fl:'Cinzel',Georgia,serif;--fb:'Cormorant Garamond',Georgia,serif}
+.stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none;user-select:none;-webkit-user-select:none}
+.stage:focus-visible{box-shadow:inset 0 0 0 2px rgba(var(--ui),.7)}
+.sky2d{pointer-events:none}
+.aura{position:absolute;left:0;top:0;width:1000px;height:1000px;margin:-500px 0 0 -500px;border-radius:50%;pointer-events:none;opacity:0;will-change:transform,opacity;--au:190,130,255;background:radial-gradient(circle closest-side,rgba(var(--au),.34) 0%,rgba(var(--au),.19) 25%,rgba(var(--au),.05) 60%,rgba(var(--au),0) 100%)}
+.rays{position:absolute;left:0;top:0;width:1040px;height:1040px;margin:-520px 0 0 -520px;pointer-events:none;opacity:0;will-change:transform,opacity;mix-blend-mode:screen}
+.skybg{position:absolute;left:50%;top:50%;width:10px;height:10px;pointer-events:none;opacity:0;transition:opacity 1.6s ease;will-change:transform,opacity}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.mark{position:absolute;left:0;top:0;opacity:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:1px;max-width:220px;padding:7px 14px 8px;border-radius:16px;border:1px solid rgba(var(--gc),.75);background:rgba(5,10,36,.82);color:#F4F5FF;font-family:var(--fl);font-weight:600;font-size:13px;letter-spacing:.06em;line-height:1.2;text-align:center;cursor:pointer;will-change:transform,opacity;box-shadow:0 0 22px var(--glow,rgba(150,170,255,.3)),inset 0 0 14px var(--glow,rgba(150,170,255,.3));text-shadow:0 0 10px var(--glow,rgba(150,170,255,.3));transition:background .2s,border-color .2s,box-shadow .2s}
+.mark::after{content:'';position:absolute;inset:-8px}
+.mark:hover,.mark:focus-visible{background:rgba(22,30,84,.92);border-color:rgb(var(--gcl));box-shadow:0 0 30px var(--glow,rgba(150,170,255,.35)),0 0 14px rgba(var(--gc),.45),inset 0 0 16px var(--glow,rgba(150,170,255,.3));outline:none}
+.mark .msub{font-family:var(--fb);font-weight:600;font-style:italic;font-size:15px;letter-spacing:0;color:rgb(var(--gcl))}
+.mark.done{border-color:rgba(255,226,140,.9);box-shadow:0 0 22px rgba(255,226,140,.3),inset 0 0 14px rgba(255,226,140,.18)}
+.mark.done .msub{color:#FFE7A6}
+.mark.soon{border-style:dashed;border-color:rgba(var(--gc),.55);box-shadow:none}
+.mark.soon .mname{color:#C9D2F5}
+.slabel{position:absolute;left:0;top:0;opacity:0;font-family:var(--fl);font-size:11px;font-weight:600;letter-spacing:.08em;color:rgba(222,230,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9);white-space:nowrap}
+.slabel.lit{color:#FFE7A6}
+.slabel.ongoing{font-style:italic}
+.flash{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--fx) var(--fy),rgba(255,244,214,.55),rgba(150,190,255,.22) 16%,rgba(150,190,255,0) 46%)}
+.flash.fa{animation:flashA 1s ease-out forwards}
+.flash.fb{animation:flashB 1s ease-out forwards}
+@keyframes flashA{from{opacity:1}to{opacity:0}}
+@keyframes flashB{from{opacity:1}to{opacity:0}}
+.hud{position:absolute;left:0;right:0;display:flex;justify-content:space-between;gap:12px 20px;padding:18px 24px;pointer-events:none;z-index:3}
+.hud > *{pointer-events:auto}
+.hud.top{top:0;align-items:flex-start;flex-wrap:wrap}
+.hud.bottom{bottom:0;align-items:flex-end;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:6px}
+.title{margin:0;font-family:var(--fd);font-weight:700;font-size:34px;line-height:1.05;color:#F4F5FF;text-shadow:0 0 22px rgba(150,160,255,.55),0 2px 0 rgba(0,0,0,.6);transition:transform .6s cubic-bezier(.2,.8,.2,1),text-shadow .6s;transform-origin:left center;cursor:default}
+.title:hover{transform:scale(1.06);text-shadow:0 0 34px rgba(170,180,255,.9),0 2px 0 rgba(0,0,0,.6)}
+.now{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-family:var(--fl);font-weight:600;font-size:13px;letter-spacing:.12em;color:#D5DAF2;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.now .dot{width:4px;height:4px;border-radius:50%;background:rgb(var(--ui));box-shadow:0 0 8px rgb(var(--ui))}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap}
+.ib{width:44px;height:44px;flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(6,14,44,.62);border:1px solid rgba(var(--ui),.45);color:rgb(var(--ui));cursor:pointer;padding:0;transition:background .2s,box-shadow .2s}
+.ib:hover{background:rgba(26,42,100,.92);box-shadow:0 0 18px rgba(var(--ui),.35)}
+.ib svg{width:20px;height:20px}
+.ib.tiny{width:44px;height:44px;border-color:transparent;background:transparent;color:#9FA9D6}
+.ib.tiny:hover{color:rgb(var(--ui));background:rgba(var(--ui),.08);box-shadow:none}
+.ib.tiny svg{width:16px;height:16px}
+.ib:focus-visible,.btn:focus-visible,.linkbtn:focus-visible,.chip:focus-visible,.starbtn:focus-visible,.reach:focus-visible{outline:2px solid rgb(var(--ui));outline-offset:3px}
+.hint{margin:0;max-width:600px;font-size:17px;font-style:italic;color:#C5CBE8;text-shadow:0 1px 8px rgba(0,0,0,.95);transition:opacity 1.2s ease}
+.hint.gone{opacity:0;pointer-events:none}
+.edge{position:absolute;z-index:3;top:50%;transform:translateY(-50%);padding:10px 16px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.edge.right{right:16px;border-color:rgba(255,226,140,.6);color:#FFE7A6}
+.edge.right svg:first-child{color:#FFE39A}
+.edge.left{left:16px}
+.edge:hover{transform:translateY(-50%) scale(1.04)}
+.edge.pinga{animation:edgepinga 2.4s ease-out 1}
+.edge.pingb{animation:edgepingb 2.4s ease-out 1}
+@keyframes edgepinga{0%{box-shadow:0 0 0 0 rgba(255,226,140,.9),0 8px 30px rgba(0,0,0,.4)}60%{box-shadow:0 0 0 22px rgba(255,226,140,0),0 8px 30px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 0 rgba(255,226,140,0),0 8px 30px rgba(0,0,0,.4)}}
+@keyframes edgepingb{0%{box-shadow:0 0 0 0 rgba(255,226,140,.9),0 8px 30px rgba(0,0,0,.4)}60%{box-shadow:0 0 0 22px rgba(255,226,140,0),0 8px 30px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 0 rgba(255,226,140,0),0 8px 30px rgba(0,0,0,.4)}}
+.zonecap{position:absolute;z-index:2;left:50%;top:96px;transform:translateX(-50%);text-align:center;pointer-events:none;width:min(560px,calc(100% - 32px))}
+.zh{margin:0;font-family:var(--fd);font-weight:700;font-size:30px;color:#FFE9A8;text-shadow:0 0 26px rgba(255,220,140,.55),0 2px 0 rgba(0,0,0,.6)}
+.zs{margin:4px 0 0;font-size:18px;font-style:italic;color:#D5DAF2;text-shadow:0 1px 8px rgba(0,0,0,.95)}
+.skip{position:absolute;z-index:4;left:50%;bottom:22px;transform:translateX(-50%);margin:0;font-size:15px;letter-spacing:.04em;color:#DCE1F5;opacity:.8;text-shadow:0 1px 8px rgba(0,0,0,.95);pointer-events:none;white-space:nowrap}
+.hint .short{display:none}
+.hint .save{display:block;margin-top:4px;font-size:15px;color:#A4ABCF}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;font-family:var(--fl);font-weight:700;font-size:14px;letter-spacing:.07em;line-height:1.15;cursor:pointer;border:1px solid transparent;transition:transform .2s,box-shadow .2s,background .2s;text-align:center}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.gold{background:linear-gradient(180deg,#FFFFFF,#DDE4FF 55%,#B7C3F7);color:#0B1030;border-color:#FFFFFF;box-shadow:0 6px 24px rgba(150,170,255,.35),inset 0 1px 0 rgba(255,255,255,.8)}
+.btn.gold:hover{transform:translateY(-1px);box-shadow:0 10px 32px rgba(170,190,255,.55),inset 0 1px 0 rgba(255,255,255,.8)}
+.btn.ghost{background:rgba(6,14,44,.6);color:rgb(var(--ui));border-color:rgba(var(--ui),.55)}
+.btn.ghost:hover{background:rgba(26,42,100,.88)}
+.btn.small{padding:8px 16px;font-size:12.5px}
+.btn.danger{background:#B6503E;color:#FFF3E8;border-color:#E58C78}
+.linkbtn{min-height:44px;padding:0 2px;background:none;border:none;color:rgb(var(--ui));font-family:var(--fl);font-weight:600;font-size:13px;letter-spacing:.07em;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:left}
+.linkbtn:hover{color:#FFFFFF}
+.pill{position:absolute;z-index:4;left:50%;top:96px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;border-radius:999px;background:rgba(8,16,48,.9);border:1px solid rgba(var(--ui),.5);box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:var(--fl);font-weight:600;font-size:13px;letter-spacing:.06em;color:#F1F3FF;white-space:nowrap}
+.pill .pdot{width:8px;height:8px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 10px #C9D2FF;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.panel{position:absolute;z-index:5;top:16px;right:16px;bottom:16px;width:min(480px,calc(100% - 32px));overflow:auto;margin:0;padding:22px 26px 28px;border-radius:26px;background:linear-gradient(180deg,rgba(12,22,68,.97),rgba(5,10,34,.98));border:1px solid rgba(var(--ui),.38);box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 0 60px rgba(90,130,255,.1),0 0 0 6px rgba(var(--ui),.05);animation:portal .75s cubic-bezier(.2,.85,.25,1) both;scrollbar-width:thin;scrollbar-color:rgba(var(--ui),.4) transparent;display:flex;flex-direction:column;gap:16px}
+.panel > *{flex-shrink:0}
+@keyframes portal{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.goalpanel{border-color:rgba(var(--gc),.6);box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 0 70px rgba(var(--gc),.08),0 0 0 6px rgba(var(--gc),.06)}
+.goalpanel > .phead .eyebrow{color:rgb(var(--gcl))}
+.goalpanel .ptitle{text-shadow:0 0 20px rgba(var(--gc),.45)}
+.eyebrow{margin:0;font-family:var(--fl);font-weight:600;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#B9C4F2}
+.ptitle{margin:-8px 0 0;font-family:var(--ft);font-weight:700;font-size:30px;line-height:1.15;color:#F4F5FF;text-shadow:0 0 18px rgba(var(--ui),.25)}
+.why{margin:-8px 0 0;font-style:italic;font-weight:500;font-size:21px;color:#D5DAF2}
+.lead{margin:-4px 0 0;font-size:19px;color:#D5DAF2}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact{padding:12px 12px 10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--ui),.2);display:flex;flex-direction:column;gap:2px;min-width:0}
+.fl{font-family:var(--fl);font-weight:600;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#AEBBEE}
+.fv{font-family:var(--ft);font-weight:700;font-size:18px;line-height:1.2;color:#F4F5FF}
+.fs{font-size:16px;color:#B4BBDD;font-style:italic}
+.when{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.when .field{flex:1 1 200px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.lbl{font-family:var(--fl);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#B9C4F2}
+.in{width:100%;min-height:44px;padding:8px 2px;background:transparent;border:none;border-bottom:1.5px solid rgba(var(--ui),.5);color:#F2F4FF;font-family:var(--fb);font-weight:600;font-size:21px;border-radius:0}
+.in.big{font-size:26px}
+.in:focus{outline:none;border-bottom-color:rgb(var(--ui));box-shadow:0 2px 0 rgba(var(--ui),.35)}
+.in::placeholder{color:rgba(239,230,207,.5);font-style:italic}
+input[type=date].in{color-scheme:dark}
+.note{margin:0;font-size:16px;font-style:italic;color:#B4BBDD}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(var(--ui),.45);background:rgba(6,14,44,.4);color:#DCE2FF;font-family:var(--fl);font-weight:600;font-size:12.5px;letter-spacing:.05em;cursor:pointer;text-align:left;line-height:1.2}
+.chip:hover{border-color:rgb(var(--ui))}
+.chip[aria-pressed=true]{background:rgba(var(--ui),.22);color:#FFFFFF;border-color:rgb(var(--ui));box-shadow:inset 0 0 0 1px rgb(var(--ui)),0 0 16px rgba(var(--ui),.25)}
+.plan{padding:16px 18px;border-radius:20px;background:radial-gradient(120% 140% at 0% 0%,rgba(var(--gc),.2),rgba(var(--gc),.03) 60%);border:1px solid rgba(var(--gc),.4);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.planbig{margin:0;font-family:var(--ft);font-weight:700;font-size:30px;color:#FFFFFF;line-height:1.1}
+.plantext{margin:0 0 6px;font-size:18px;color:#D5DAF2}
+.sec{margin:6px 0 -6px;font-family:var(--fl);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:rgb(var(--ui))}
+.stops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.stop{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(var(--ui),.13)}
+.starbtn{width:44px;height:44px;border-radius:50%;border:none;background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+.starbtn svg{width:26px;height:26px;transition:transform .3s}
+.starbtn:hover svg{transform:scale(1.18) rotate(15deg)}
+.sname{flex:1;min-width:0;font-size:19px;font-weight:600;color:#ECEFFC}
+.stop.lit .sname{color:#FFE7A6}
+.swhen{font-size:16px;font-style:italic;color:#AEB5D8;white-space:nowrap}
+.addrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
+.addform{display:flex;flex-direction:column;gap:10px;margin:0}
+.in.hours{width:74px;flex:none;font-size:18px}
+.kindbtn{flex:none;min-height:44px;padding:0 12px;border-radius:999px;border:1px dashed rgba(var(--ui),.5);background:transparent;color:#DCE2FF;font-family:var(--fl);font-weight:600;font-size:12px;letter-spacing:.05em;cursor:pointer;white-space:nowrap}
+.kindbtn:hover{border-style:solid}
+.kindbtn:focus-visible{outline:2px solid rgb(var(--ui));outline-offset:3px}
+.sbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:8px 0}
+.srow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.srow2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.skind{font-size:14px;font-style:italic;color:#A4ABCF}
+.kindbtn.mini{min-height:26px;padding:0 10px;font-size:10.5px;color:#B4BBDD;border-color:rgba(var(--ui),.35)}
+.kindbtn.mini:hover{color:#FFFFFF}
+.sbar{display:block;height:5px;border-radius:3px;background:rgba(var(--ui),.14);overflow:hidden}
+.sfill{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,rgb(var(--gc)),rgb(var(--gcl)))}
+.stop.lit .sfill{background:linear-gradient(90deg,#E2AE55,#FFE39A)}
+.stop.ongoing .sfill{background:repeating-linear-gradient(90deg,rgb(var(--gc)) 0 10px,rgb(var(--gcl)) 10px 14px)}
+.orb{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.orb svg{width:26px;height:26px;fill:rgba(var(--gc),.35);stroke:rgb(var(--gcl));stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(var(--gc),.7))}
+.stepchip{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.chip[aria-pressed=true] .csub{color:#E6EAFF}
+.csub{font-family:var(--fb);font-weight:400;font-style:italic;font-size:12px;letter-spacing:0;text-transform:none;color:#AEB5D8}
+.grow{flex:1}
+.tbox{overflow-x:auto;border-radius:14px;border:1px solid rgba(var(--ui),.22)}
+.log{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:16.5px}
+.log thead th{font-family:var(--fl);font-weight:600;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#B9C4F2;text-align:left;padding:10px 8px 8px;border-bottom:1px solid rgba(var(--ui),.35);background:rgba(var(--ui),.05)}
+.log td,.log tbody th{padding:6px 8px;border-bottom:1px solid rgba(var(--ui),.13);color:#E4E8F8;vertical-align:middle;text-align:left}
+.log tbody th{font-weight:700}
+.log tbody tr:last-child td,.log tbody tr:last-child th{border-bottom:none}
+.log .nw{white-space:nowrap}
+.over{color:#F6AE9B;font-weight:700}
+.under{color:#A8E0BA;font-weight:700}
+.muted{margin:0;color:#B4BBDD;font-style:italic;font-size:17px}
+.pastform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;align-items:end;margin:0}
+.pastform .wide{grid-column:1 / -1}
+.err{margin:0;color:#F6AE9B;font-weight:700;font-size:17px}
+.avgs{display:flex;flex-direction:column}
+.avg{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-bottom:1px solid rgba(var(--ui),.13)}
+.avgtop{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:19px;color:#ECEFFC}
+.avgn{font-weight:500;font-style:italic;color:#AEB5D8;font-size:16px}
+.bar{display:flex;align-items:center;gap:10px;font-size:16px;color:#C8CEEA}
+.bar > span:first-child{width:52px;flex:none;font-family:var(--fl);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#AEBBEE}
+.track{flex:1;display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.fill{display:block;height:100%;border-radius:999px}
+.fill.g{background:linear-gradient(90deg,#7FA2FF,#C9D6FF)}
+.fill.r{background:linear-gradient(90deg,rgb(var(--gc)),rgb(var(--gcl)))}
+.bar b{width:84px;flex:none;text-align:right;font-weight:700;color:#ECEFFC}
+.verdict{margin:0;font-size:16.5px;font-style:italic;color:#CBD1EC}
+.pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:4px;padding-top:14px;border-top:1px solid rgba(var(--ui),.2)}
+.delq{font-weight:700;font-size:18px;color:#F1F3FF}
+.nstop{display:flex;align-items:center;gap:6px}
+.nstop .ib.tiny{width:32px;margin-right:-6px}
+.nstop .kindbtn{padding:0 10px;font-size:11px}
+.nstop .in:not(.hours){flex:1 1 90px;min-width:0}
+.num{width:22px;flex:none;font-family:var(--ft);font-weight:700;font-size:14px;color:#AEBBEE}
+.hintbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;border:1px dashed rgba(var(--ui),.5)}
+.hintbox p{margin:0;flex:1 1 200px;font-size:17px;color:#D5DAF2}
+.rbtns{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.rbtns.center{justify-content:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.sessionbar{position:absolute;z-index:4;left:50%;bottom:18px;transform:translateX(-50%);width:min(860px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding:14px 22px;border-radius:26px;background:linear-gradient(180deg,rgba(12,24,70,.92),rgba(5,11,36,.95));border:1px solid rgba(var(--ui),.42);box-shadow:0 24px 70px rgba(0,0,0,.5);animation:rise .6s cubic-bezier(.2,.85,.25,1) both;border-color:rgba(var(--gc),.6);box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 40px rgba(var(--gc),.18)}
+@keyframes rise{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+.glass{position:relative;width:62px;height:62px;flex:none;margin:-4px 2px -4px -2px}
+.glass::before{content:'';position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(var(--gc),.42),rgba(var(--gc),.1) 46%,rgba(6,10,40,.92) 78%);box-shadow:0 0 20px rgba(var(--gc),.32),inset 0 0 12px rgba(2,4,20,.7)}
+.glass svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.glass .rim{fill:none;stroke:rgba(var(--gc),.34);stroke-width:2.6}
+.glass .arc{fill:none;stroke:rgb(var(--gcl));stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 3px rgba(var(--gc),.9));transition:stroke-dasharray 1s linear}
+.glass .tk{fill:none;stroke:rgba(var(--gcl),.6);stroke-width:1.1;stroke-linecap:round}
+.glass .thr{fill:none;stroke:rgba(var(--gcl),.85);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.glass .st{fill:#FFFFFF;transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 2.5px rgba(var(--gcl),.95));animation:glint 3.6s ease-in-out infinite}
+.glass .st.b{animation-delay:-1.2s}
+.glass .st.c{animation-delay:-2.4s}
+.glass .st.big{filter:drop-shadow(0 0 5px rgba(var(--gcl),.95)) drop-shadow(0 0 12px rgba(var(--gc),.7));animation-duration:4.8s;animation-delay:-.6s}
+.glass.paused .st{animation-play-state:paused}
+.glass.paused{opacity:.72}
+@keyframes glint{0%,100%{transform:scale(.88);opacity:.93}50%{transform:scale(1.06);opacity:1}}
+.sinfo{flex:1 1 220px;min-width:0}
+.swhat{margin:2px 0 0;font-family:var(--ft);font-weight:700;font-size:20px;line-height:1.2;color:#F4F5FF}
+.sfor{margin:2px 0 0;font-style:italic;font-size:17px;color:#C5CBE8}
+.stimer{display:flex;flex-direction:column;align-items:flex-start;min-width:180px}
+.timer{margin:0;font-family:var(--ft);font-weight:700;font-size:42px;line-height:1;color:#FFFFFF;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(var(--gc),.7)}
+.sguess{margin:4px 0 0;font-size:16.5px;color:#CBD1EC}
+.sguess.over{color:#F6AE9B;font-weight:700}
+.sbtns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.help{padding:8px 16px 8px 12px;font-size:13px}
+.help .hl-short{display:none}
+.secsub{font-family:var(--fb);font-weight:400;font-style:italic;text-transform:none;letter-spacing:0;font-size:15px;color:#B4BBDD;margin-left:6px}
+.opt{font-style:italic;font-weight:400;color:#A4ABCF;text-transform:none;letter-spacing:0}
+.stepn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:rgba(var(--ui),.18);border:1px solid rgba(var(--ui),.6);color:rgb(var(--ui));font-size:12px;font-style:normal;vertical-align:1px}
+.guideveil{z-index:8}
+.guide{width:min(580px,100%);max-height:calc(100% - 16px);overflow:auto;display:flex;flex-direction:column;gap:16px;padding:28px;border-radius:26px;background:linear-gradient(180deg,rgba(22,20,78,.97),rgba(8,10,40,.97));border:1px solid rgba(var(--ui),.4);box-shadow:0 0 70px rgba(150,120,255,.28),0 20px 60px rgba(0,0,0,.5)}
+.gh{margin:-6px 0 0;font-family:var(--ft);font-weight:700;font-size:27px;line-height:1.2;color:#F6F7FF}
+.gsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.gsteps li{display:flex;gap:14px;align-items:flex-start}
+.gnum{flex:none;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#FFFFFF,#B7C3F7);color:#0B1030;font-family:var(--ft);font-weight:700;font-size:16px;box-shadow:0 0 18px rgba(170,190,255,.5)}
+.gt{margin:3px 0 2px;font-family:var(--ft);font-weight:700;font-size:16px;letter-spacing:.03em;color:rgb(var(--ui))}
+.gd{margin:0;font-size:17px;line-height:1.4;color:#D5DAF2}
+.gtip{margin:0;font-size:16px;font-style:italic;color:#B4BBDD}
+.guide .linkbtn{align-self:center}
+.panel,.guide,.resultcard{scrollbar-width:thin;scrollbar-color:rgba(var(--ui),.35) transparent}
+.panel::-webkit-scrollbar,.guide::-webkit-scrollbar,.resultcard::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb,.guide::-webkit-scrollbar-thumb,.resultcard::-webkit-scrollbar-thumb{background:rgba(var(--ui),.3);border-radius:8px}
+.panel::-webkit-scrollbar-track,.guide::-webkit-scrollbar-track,.resultcard::-webkit-scrollbar-track{background:transparent}
+.veil{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 40%,rgba(10,20,60,.5),rgba(2,6,26,.82))}
+.resultcard{width:min(520px,100%);max-height:calc(100% - 16px);overflow:auto;margin:0;display:flex;flex-direction:column;gap:14px;padding:26px;border-radius:26px;background:linear-gradient(180deg,rgba(14,28,78,.97),rgba(6,12,40,.98));border:1px solid rgba(var(--ui),.45);box-shadow:0 30px 90px rgba(0,0,0,.6);animation:portal .6s cubic-bezier(.2,.85,.25,1) both}
+.rh{margin:-6px 0 0;font-family:var(--fd);font-weight:700;font-size:30px;color:#FFE9A8}
+.gap{margin:0;font-size:19px;color:#DADFF5}
+.reach{min-height:52px;padding:10px 16px;border-radius:16px;border:1px dashed rgba(255,226,140,.7);background:transparent;color:#FFE7A6;font-family:var(--fl);font-weight:600;font-size:14px;letter-spacing:.03em;line-height:1.3;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px}
+.reach[aria-pressed=true]{background:rgba(255,226,140,.16);border-style:solid}
+.reach svg{width:24px;height:24px;flex:none}
+.celebrate{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,rgba(255,230,160,.18),rgba(2,6,26,.8) 62%);animation:fadein .7s ease both}
+.cbox{max-width:600px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ctitle{margin:0;font-family:var(--fd);font-weight:700;font-size:44px;line-height:1.12;color:#FFE9A8;text-shadow:0 0 30px rgba(255,220,140,.6)}
+.ctext{margin:0;font-size:22px;color:#ECEFFC}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.toast{position:absolute;z-index:8;left:50%;bottom:120px;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 32px));padding:12px 22px;border-radius:22px;background:rgba(8,16,48,.94);border:1px solid rgba(var(--ui),.5);color:#F2F4FF;font-size:18px;font-weight:600;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:toastin .4s ease both;pointer-events:none}
+.in-session .toast{bottom:212px}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+/* ---------- start a session: arched cards for the goals, a trail of steps, and a half dial for the time ---------- */
+.panel{border-top-right-radius:92px}
+.panel.begin{gap:18px}
+.orn{position:absolute;z-index:-1;top:0;right:0;width:230px;height:200px;pointer-events:none;color:rgb(var(--gcl));opacity:.5}
+.begin .phead,.begin .ptitle,.begin .lead,.begin .field{position:relative}
+.begin .phead{padding-right:6px}
+.begin .lead{max-width:360px}
+.begin .field{gap:10px}
+.begin .stepn{border-radius:5px;transform:rotate(45deg);margin:0 13px 0 4px;background:rgba(var(--gc),.22);border-color:rgba(var(--gcl),.85);color:rgb(var(--gcl))}
+.begin .stepn b{display:block;transform:rotate(-45deg);font-weight:700}
+.is-begin .ctrls,.is-goal .ctrls,.is-new .ctrls{visibility:hidden}
+.deck{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:14px 10px;padding-top:10px}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:128px;padding:20px 8px 11px;border:1px solid rgba(var(--gc),.55);border-radius:50% 50% 16px 16px / 60px 60px 16px 16px;background:radial-gradient(120% 62% at 50% 0%,rgba(var(--gc),.32),rgba(var(--gc),0) 72%),rgba(6,14,44,.55);color:#DCE2FF;cursor:pointer;font:inherit;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:hover{border-color:rgb(var(--gcl));transform:translateY(-2px)}
+.card[aria-pressed=true]{border-color:rgb(var(--gcl));color:#fff;transform:translateY(-5px);box-shadow:inset 0 0 0 1px rgb(var(--gcl)),inset 0 22px 44px rgba(var(--gc),.3),0 10px 28px rgba(var(--gc),.42)}
+.card[aria-pressed=true]::after{content:'';position:absolute;top:-10px;left:50%;width:20px;height:20px;margin-left:-10px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+.cmini{position:relative;display:block;flex:none;width:84px;height:42px;filter:drop-shadow(0 0 4px rgba(var(--gcl),.95))}
+.cmini i{position:absolute;inset:0}
+.cmini .th{background:rgba(var(--gcl),.8);clip-path:var(--th)}
+.cmini .sp{background:#fff;clip-path:var(--st)}
+.cname{max-width:100%;font-family:var(--fl);font-weight:600;font-size:11.5px;letter-spacing:.04em;line-height:1.22;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card .csub{font-size:12px;text-align:center}
+.card[aria-pressed=true] .csub,.stone[aria-pressed=true] .csub{color:#EEF1FF}
+.trail{position:relative;display:flex;flex-direction:column;gap:8px}
+.trail::before{content:'';position:absolute;left:12px;top:22px;bottom:22px;border-left:1.5px dashed rgba(var(--gcl),.5)}
+.stone{position:relative;display:flex;align-items:center;min-height:46px;padding:0;border:none;background:none;color:#DCE2FF;cursor:pointer;font:inherit;text-align:left}
+.stone .gem{position:relative;flex:none;width:13px;height:13px;margin-left:6px;transform:rotate(45deg);background:#0A1440;border:1.5px solid rgba(var(--gcl),.85);transition:transform .18s ease,background .18s ease}
+.stone .link{flex:none;width:14px;border-top:1.5px dashed rgba(var(--gcl),.5)}
+.stone.b .link{width:46px}
+.stone .slab{position:relative;flex:1;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:11px 20px 11px 16px;background:rgba(var(--gcl),.5);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);transition:background .18s ease}
+.stone .slab::before{content:'';position:absolute;inset:1px;background:#0A123C;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.stone .slab>span{position:relative}
+.stone .sname{flex:0 1 auto;font-family:var(--fl);font-weight:600;font-size:13px;letter-spacing:.05em;color:inherit;overflow-wrap:anywhere}
+.stone:hover .slab,.stone[aria-pressed=true] .slab{background:rgb(var(--gcl))}
+.stone[aria-pressed=true]{color:#fff}
+.stone[aria-pressed=true] .slab::before{background:linear-gradient(100deg,rgba(var(--gc),.55),rgba(var(--gc),.16)),#0A123C}
+.stone[aria-pressed=true] .gem{background:#fff;border-color:#fff;box-shadow:0 0 12px rgb(var(--gcl));transform:rotate(45deg) scale(1.3)}
+.dial{--rn:132px;--ra:calc(var(--rn) - 27px);position:relative;flex:none;align-self:center;width:calc(var(--rn)*2 + 48px);height:calc(var(--rn) + 30px);overflow:hidden}
+.dial .arc,.dial .ticks{position:absolute;left:50%;bottom:0;width:calc(var(--ra)*2);height:calc(var(--ra)*2);margin:0 0 calc(var(--ra)*-1) calc(var(--ra)*-1);border-radius:50%;pointer-events:none}
+.dial .arc{background:conic-gradient(from 270deg,rgb(var(--gc)) 0deg,#fff calc(var(--p)*180deg),rgba(var(--ui),.2) calc(var(--p)*180deg),rgba(var(--ui),.2) 180deg,transparent 180deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+.dial .ticks{transform:scale(.9);background:repeating-conic-gradient(from 270deg,rgba(var(--ui),.55) 0deg .7deg,transparent .7deg 6deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}
+.dial .sun{position:absolute;left:50%;bottom:0;width:26px;height:26px;margin:0 0 -13px -13px;transform:rotate(calc(var(--p)*180deg)) translateX(calc(var(--ra)*-1 + 2px));background:#fff;clip-path:polygon(50% 0,59% 41%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 41%);pointer-events:none;transition:transform .35s ease}
+.dial.empty .sun{display:none}
+.dial .tick{position:absolute;left:50%;bottom:0;display:grid;place-items:center;width:44px;height:44px;margin:0 0 -22px -22px;padding:0;transform:rotate(var(--a)) translateX(calc(var(--rn)*-1)) rotate(calc(var(--a)*-1));border:none;background:none;color:#DCE2FF;cursor:pointer;font-family:var(--ft);font-weight:700;font-size:12px}
+.dial .tick::before{content:'';position:absolute;inset:8px;transform:rotate(45deg);border-radius:5px;border:1px solid rgba(var(--ui),.55);background:rgba(6,14,44,.75);transition:inset .18s ease,background .18s ease}
+.dial .tick span{position:relative}
+.dial .tick:hover::before{border-color:rgb(var(--gcl))}
+.dial .tick[aria-pressed=true]{color:#0B1030}
+.dial .tick[aria-pressed=true]::before{inset:5px;background:linear-gradient(135deg,#fff,rgb(var(--gcl)));border-color:#fff;box-shadow:0 0 16px rgba(var(--gcl),.85)}
+.dial .mid{position:absolute;left:50%;bottom:4px;width:132px;margin-left:-66px;display:flex;flex-direction:column;align-items:center}
+.dial .mid .in{width:112px;min-height:0;padding:0 0 2px;text-align:center;font-family:var(--ft);font-weight:700;font-size:42px;line-height:1.1;border-bottom-color:rgba(var(--ui),.4);-moz-appearance:textfield;appearance:textfield}
+.dial .mid .in::-webkit-outer-spin-button,.dial .mid .in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dial .mid .in::placeholder{font-style:normal;color:rgba(var(--ui),.3)}
+.dial .unit{margin-top:2px;font-family:var(--fl);font-weight:600;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#B9C4F2}
+.ends{margin:0;text-align:center;font-size:17px;font-style:italic;color:#D5DAF2}
+.begin .hintbox{position:relative;transform:rotate(-1.1deg);margin:2px 4px 0 2px;padding:14px 30px 14px 16px;border:none;border-radius:0;background:linear-gradient(135deg,rgba(var(--gc),.3),rgba(var(--ui),.1));clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.begin .hintbox::after{content:'';position:absolute;top:0;right:0;width:24px;height:24px;background:rgba(var(--gcl),.55);clip-path:polygon(0 0,100% 100%,0 100%)}
+.launch{filter:drop-shadow(0 8px 22px rgba(150,170,255,.42))}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:10px 40px;border:none;background:linear-gradient(180deg,#FFFFFF,#DDE4FF 55%,#B7C3F7);color:#0B1030;cursor:pointer;font-family:var(--fl);font-weight:700;font-size:16px;letter-spacing:.12em;text-transform:uppercase;clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,26px 100%,0 50%);transition:filter .18s ease,letter-spacing .18s ease}
+.go svg{width:18px;height:18px;flex:none}
+.go:hover{filter:brightness(1.06);letter-spacing:.16em}
+.go:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #2A3A9C}
+.card:focus-visible,.stone:focus-visible,.dial .tick:focus-visible{outline:2px solid rgb(var(--ui));outline-offset:3px}
+
+/* ---------- a goal, opened: its constellation under a dome, slanted facts, a trail of steps, and a ticket for the next session ---------- */
+.goalpanel{gap:18px}
+.crest{position:relative;flex:none;display:grid;place-items:center;height:104px;margin:0 0 2px;overflow:hidden;border:1px solid rgba(var(--gcl),.55);border-bottom:none;border-radius:50% 50% 0 0 / 100% 100% 0 0;background:radial-gradient(70% 120% at 50% 100%,rgba(var(--gc),.5),rgba(var(--gc),.1) 68%,rgba(var(--gc),0))}
+.crest::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(var(--gcl),0),rgb(var(--gcl)),rgba(var(--gcl),0))}
+.crest .cmini{transform:translateY(8px) scale(1.8)}
+.crest.reached{border-color:rgba(255,226,140,.7);background:radial-gradient(70% 120% at 50% 100%,rgba(255,206,110,.5),rgba(255,206,110,.1) 68%,rgba(255,206,110,0))}
+.crest.reached::after{background:linear-gradient(90deg,rgba(255,226,140,0),#FFE39A,rgba(255,226,140,0))}
+.crest.reached .cmini{filter:drop-shadow(0 0 4px rgba(255,226,140,.95))}
+.crest.reached .cmini .th{background:rgba(255,226,140,.85)}
+.goalpanel .ptitle{margin-top:0}
+.goalpanel .why{margin-top:-10px}
+.goalpanel .facts{gap:0}
+.goalpanel .fact{border:none;border-radius:0;padding:12px 16px 10px 20px;margin-right:-6px;background:rgba(var(--gc),.2);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.goalpanel .fact:nth-child(2){background:rgba(var(--gc),.32)}
+.goalpanel .fact:first-child{padding-left:14px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.goalpanel .fact:last-child{margin-right:0;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%)}
+.goalpanel .fv{font-size:17px}
+.goalpanel .sec{display:flex;align-items:center;gap:9px;margin:4px 0 -4px}
+.goalpanel .sec::before{content:'';flex:none;width:9px;height:9px;transform:rotate(45deg);background:rgb(var(--gcl));box-shadow:0 0 8px rgba(var(--gc),.9)}
+.goalpanel .sec::after{content:'';flex:1;min-width:12px;height:1px;background:linear-gradient(90deg,rgba(var(--gcl),.55),rgba(var(--gcl),0))}
+.goalpanel .secsub{margin-left:0}
+.goalpanel .stops{position:relative;gap:10px}
+.goalpanel .stops::before{content:'';position:absolute;left:21px;top:24px;bottom:-44px;border-left:1.5px dashed rgba(var(--gcl),.5)}
+.goalpanel .stop{position:relative;border-bottom:none;gap:6px}
+.goalpanel .stop:nth-child(even) .sbody{margin-left:24px}
+.goalpanel .stop:nth-child(even)::before{content:'';position:absolute;left:40px;top:50%;width:34px;border-top:1.5px dashed rgba(var(--gcl),.5)}
+.goalpanel .starbtn,.goalpanel .orb{position:relative;border-radius:0}
+.goalpanel .starbtn::before,.goalpanel .orb::before{content:'';position:absolute;inset:6px;transform:rotate(45deg);border-radius:6px;background:#0A123C;border:1px solid rgba(var(--gcl),.5);transition:border-color .18s ease,background .18s ease}
+.goalpanel .starbtn svg,.goalpanel .orb svg{position:relative;width:22px;height:22px}
+.goalpanel .starbtn:hover::before{border-color:rgb(var(--gcl))}
+.goalpanel .stop.lit .starbtn::before{border-color:#F2D27E;background:#2A2413;box-shadow:0 0 14px rgba(255,214,120,.5)}
+.goalpanel .sbody{position:relative;gap:5px;padding:10px 18px 12px 16px;background:rgba(var(--gcl),.45);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.goalpanel .sbody::before{content:'';position:absolute;inset:1px;background:linear-gradient(100deg,rgba(var(--gc),.16),rgba(var(--gc),.03)),#0A123C;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.goalpanel .sbody > *{position:relative}
+.goalpanel .stop.lit .sbody{background:rgba(242,210,126,.8)}
+.goalpanel .stop.lit .sbody::before{background:linear-gradient(100deg,rgba(255,214,120,.22),rgba(255,214,120,.05)),#0A123C}
+.goalpanel .stop.ongoing .sbody::before{background:repeating-linear-gradient(115deg,rgba(var(--gc),.14) 0 12px,rgba(var(--gc),.05) 12px 24px),#0A123C}
+.goalpanel .kindbtn.mini{border-radius:3px 11px 3px 11px}
+.goalpanel .sbar{height:6px;border-radius:0;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.goalpanel .sfill{border-radius:0}
+.goalpanel .addform{flex-direction:row;align-items:flex-start;gap:6px;margin-top:-8px}
+.addnode{position:relative;flex:none;width:44px;height:44px;margin-top:8px}
+.addnode::before{content:'';position:absolute;inset:8px;transform:rotate(45deg);border-radius:5px;background:#0A123C;border:1.5px dashed rgba(var(--gcl),.75)}
+.addnode::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;background:linear-gradient(rgb(var(--gcl)),rgb(var(--gcl))) 50% 50% / 100% 1.5px no-repeat,linear-gradient(rgb(var(--gcl)),rgb(var(--gcl))) 50% 50% / 1.5px 100% no-repeat}
+.addbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px;border:1.5px dashed rgba(var(--gcl),.5);border-radius:3px 24px 3px 24px}
+.goalpanel .addrow .btn{border:none;border-radius:0;padding:8px 24px;background:rgba(var(--gcl),.92);color:#0B1030;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.goalpanel .addrow .btn:hover{background:#fff}
+.goalpanel .addrow .btn:focus-visible{outline:none;box-shadow:inset 0 0 0 2.5px #2A3A9C}
+.goalpanel .plan{--ny:calc(100% - 96px);position:relative;border:none;border-radius:0;gap:6px;align-items:stretch;padding:20px 26px 22px;background:linear-gradient(135deg,rgb(var(--gcl)),rgba(var(--gc),.45));clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(var(--ny) - 11px),calc(100% - 11px) var(--ny),100% calc(var(--ny) + 11px),100% 100%,0 100%,0 calc(var(--ny) + 11px),11px var(--ny),0 calc(var(--ny) - 11px),0 14px)}
+.goalpanel .plan::before{content:'';position:absolute;inset:1px;background:radial-gradient(120% 120% at 0% 0%,rgba(var(--gc),.34),rgba(var(--gc),.06) 62%),#0A123C;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(var(--ny) - 11px),calc(100% - 11px) var(--ny),100% calc(var(--ny) + 11px),100% 100%,0 100%,0 calc(var(--ny) + 11px),11px var(--ny),0 calc(var(--ny) - 11px),0 14px)}
+.goalpanel .plan::after{content:'';position:absolute;left:22px;right:22px;top:var(--ny);border-top:1.5px dashed rgba(var(--gcl),.55)}
+.goalpanel .plan > *{position:relative}
+.goalpanel .plan .plantext{margin-bottom:34px}
+.goalpanel .plan.nostub{clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px)}
+.goalpanel .plan.nostub::before{clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px)}
+.goalpanel .plan.nostub::after{display:none}
+.goalpanel .plan.nostub .plantext{margin-bottom:0}
+.goalpanel .tbox{border-radius:3px 20px 3px 20px}
+.goalpanel .pfoot > .btn:first-child{border:none;border-radius:0;min-height:54px;padding:10px 38px;clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,22px 100%,0 50%)}
+.goalpanel .pfoot > .btn.ghost:first-child{background:rgba(var(--ui),.2)}
+.goalpanel .pfoot > .btn:first-child:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #2A3A9C}
+
+/* ---------- glass: panels, bars and dialogs let the sky show through ---------- */
+.sky{--ga:.7;--gb:.84;--gsheen:linear-gradient(125deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.03) 22%,rgba(255,255,255,0) 46%)}
+.sky.g-solid{--ga:.97;--gb:.98}
+.sky.g-frost{--ga:.42;--gb:.58}
+.panel,.sessionbar,.guide,.resultcard{background:var(--gsheen),radial-gradient(90% 44% at 100% 0%,rgba(var(--gc),.2),rgba(var(--gc),0) 72%),linear-gradient(180deg,rgba(15,26,80,var(--ga)),rgba(6,10,36,var(--gb)));border:1px solid rgba(var(--ui),.42);box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 80px rgba(120,150,255,.09)}
+.goalpanel,.panel.begin,.sessionbar{border-color:rgba(var(--gc),.62);box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 44px rgba(var(--gc),.14),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 80px rgba(var(--gc),.08)}
+.sky.g-frost .panel,.sky.g-frost .sessionbar,.sky.g-frost .guide,.sky.g-frost .resultcard,.sky.g-frost .toast,.sky.g-frost .pill{-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)}
+.toast,.pill{background:linear-gradient(180deg,rgba(18,30,86,var(--ga)),rgba(8,14,46,var(--gb)));box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+.toast{border-radius:6px 22px 6px 22px}
+.mark{border-radius:5px 16px 5px 16px;background:rgba(6,11,40,.7)}
+/* ---------- shapes shared by every panel ---------- */
+.track{border-radius:0;clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.fill{border-radius:0}
+.fill.over{background:linear-gradient(90deg,#E58C78,#F6C3B4)}
+.chips.slant{gap:6px 0}
+.chips.slant .chip{border:none;border-radius:0;padding:8px 20px;margin-right:-5px;background:rgba(var(--ui),.16);box-shadow:none;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.chips.slant .chip:hover{background:rgba(var(--ui),.3)}
+.chips.slant .chip[aria-pressed=true]{background:linear-gradient(135deg,#fff,rgb(var(--gcl)));color:#0B1030;box-shadow:none}
+.chips.slant .chip:focus-visible{outline:none;box-shadow:inset 0 0 0 2.5px #5B6FE0}
+.go.fit{width:auto;min-width:200px;min-height:52px;padding:8px 44px;font-size:14px}
+.go.fit:hover{letter-spacing:.12em}
+.rbtns .launch{flex:none}
+.linkbtn.mid{align-self:center;text-align:center}
+/* ---------- a new goal: its constellation takes shape as steps are named ---------- */
+.newgoal{gap:18px}
+.newgoal .field{gap:10px}
+.crest.forming{border-style:dashed;border-color:rgba(var(--ui),.55);background:radial-gradient(70% 120% at 50% 100%,rgba(var(--ui),.3),rgba(var(--ui),.06) 68%,rgba(var(--ui),0))}
+.crest.pa .cmini{animation:formA .5s cubic-bezier(.2,.9,.3,1.3) 1}
+.crest.pb .cmini{animation:formB .5s cubic-bezier(.2,.9,.3,1.3) 1}
+@keyframes formA{from{opacity:.2;transform:translateY(8px) scale(1.45)}to{opacity:1;transform:translateY(8px) scale(1.8)}}
+@keyframes formB{from{opacity:.2;transform:translateY(8px) scale(1.45)}to{opacity:1;transform:translateY(8px) scale(1.8)}}
+.crestnote{margin:-12px 0 0;text-align:center;font-size:16px;font-style:italic;color:#C5CBE8}
+.newgoal .ptitle{margin-top:0}
+.ntrail{position:relative;display:flex;flex-direction:column;gap:10px}
+.ntrail::before{content:'';position:absolute;left:21px;top:24px;bottom:24px;border-left:1.5px dashed rgba(var(--ui),.45)}
+.ntrail .nstop{position:relative;align-items:flex-start;gap:6px}
+.nnode{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;font-family:var(--ft);font-size:15px;color:rgb(var(--ui))}
+.nnode::before{content:'';position:absolute;inset:7px;transform:rotate(45deg);border-radius:6px;background:#0A123C;border:1.5px dashed rgba(var(--ui),.7);transition:border-color .2s ease,background .2s ease,box-shadow .2s ease}
+.nnode b{position:relative;font-weight:400}
+.nstop.has .nnode{color:#0B1030}
+.nstop.has .nnode::before{border:1.5px solid #fff;background:linear-gradient(135deg,#fff,rgb(var(--ui)));box-shadow:0 0 14px rgba(var(--ui),.6)}
+.nbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.nline{display:flex;align-items:center;gap:4px}
+.nline .in{flex:1;min-width:0}
+.nline .ib.tiny{width:36px;margin-right:-8px}
+.nopts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;animation:optsin .3s ease both}
+@keyframes optsin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.nopts .chips.slant .chip{min-height:40px;padding:6px 18px;font-size:12px}
+/* ---------- a session under way ---------- */
+.sessionbar{border-radius:12px 46px 12px 46px;padding:16px 28px 16px 22px}
+.timer{font-family:var(--fn,var(--ft));font-weight:600;letter-spacing:.01em}
+/* ---------- the clock stopped ---------- */
+.resultcard{border-radius:12px 56px 12px 56px;padding:30px 32px;gap:16px}
+.rnum{display:flex;align-items:baseline;gap:12px}
+.rnum .in{width:150px;flex:none;font-family:var(--ft);font-size:44px;font-weight:400;line-height:1.1;padding:0 2px 2px;-moz-appearance:textfield;appearance:textfield}
+.rnum .in::-webkit-outer-spin-button,.rnum .in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rnum .unit{font-family:var(--fl);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#B9C4F2}
+.rbars{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:4px 18px 4px 18px;background:rgba(var(--ui),.07);border:1px solid rgba(var(--ui),.18)}
+.rbars .bar > span:first-child{width:64px}
+.reach{border-radius:4px 18px 4px 18px;gap:12px;font-size:14.5px}
+.rnode{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px}
+.rnode::before{content:'';position:absolute;inset:5px;transform:rotate(45deg);border-radius:6px;background:#2A2413;border:1px solid #F2D27E}
+.rnode svg{position:relative;width:20px;height:20px}
+/* ---------- a goal reached ---------- */
+.cbox .crest{width:min(440px,100%);margin-bottom:6px}
+.cbox .crest .cmini{transform:translateY(8px) scale(2)}
+/* ---------- how it works ---------- */
+.guide{border-radius:12px 64px 12px 64px;padding:32px 34px 28px}
+.gnum{border-radius:6px;transform:rotate(45deg);width:30px;height:30px;margin:6px 5px 0 6px;background:linear-gradient(135deg,#FFFFFF,#B7C3F7)}
+.gnum b{display:block;transform:rotate(-45deg);font-weight:400}
+
+/* ---------- the opening page: the sundial alone, the title, and the way in ---------- */
+.hud,.edge,.labels{transition:opacity .9s ease .35s}
+.is-intro .hud,.is-intro .edge,.is-intro .labels{opacity:0;pointer-events:none;transition:none}
+.is-intro .hud,.is-intro .edge{visibility:hidden}
+.is-intro .hud > *{pointer-events:none}
+.intro{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(26px,5.6vh,60px) 24px clamp(22px,4.6vh,48px);text-align:center;pointer-events:none;background:radial-gradient(ellipse 78% 66% at 50% 50%,rgba(2,4,18,0) 52%,rgba(2,4,18,.62) 100%)}
+.intro .launch{pointer-events:auto}
+.itop,.ibot{display:flex;flex-direction:column;align-items:center;max-width:820px}
+.itop{gap:12px;animation:introtop 1.2s cubic-bezier(.2,.8,.2,1) both}
+.ibot{gap:12px;animation:introbot 1.2s cubic-bezier(.2,.8,.2,1) .25s both}
+.itop .now{justify-content:center}
+.ititle{margin:0;white-space:nowrap;font-family:var(--fd);font-weight:700;font-size:clamp(40px,5.2vw,70px);line-height:1.04;color:#F6F7FF;text-shadow:0 0 36px rgba(150,160,255,.6),0 3px 0 rgba(0,0,0,.6)}
+.imotto{margin:-4px 0 2px;font-family:var(--fd);font-weight:700;font-size:clamp(15px,1.5vw,20px);letter-spacing:.2em;text-transform:uppercase;color:#C9CCF2;text-shadow:0 1px 10px rgba(0,0,0,.9)}
+.isub{margin:0;max-width:620px;font-size:clamp(18px,1.7vw,23px);font-style:italic;color:#D5DAF2;text-shadow:0 1px 10px rgba(0,0,0,.95)}
+.ihook{margin:0 0 4px;font-family:var(--ft);font-size:clamp(19px,2vw,27px);color:#F4F5FF;text-shadow:0 1px 12px rgba(0,0,0,.95)}
+.ihook b{font-weight:400;font-size:1.45em;color:#FFE7A6;text-shadow:0 0 22px rgba(255,220,140,.6),0 1px 12px rgba(0,0,0,.95)}
+.intro .go.fit{min-width:270px;min-height:58px;font-size:16px}
+.itip{margin:4px 0 0;font-size:16px;font-style:italic;color:#B9C4F2;text-shadow:0 1px 8px rgba(0,0,0,.95)}
+.intro.out{animation:introout .9s ease forwards}
+.intro.out .itop{animation:introtopout .8s cubic-bezier(.5,0,.8,.4) forwards}
+.intro.out .ibot{animation:introbotout .8s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes introtop{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@keyframes introbot{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes introout{to{opacity:0}}
+@keyframes introtopout{to{opacity:0;transform:translateY(-40px)}}
+@keyframes introbotout{to{opacity:0;transform:translateY(40px)}}
+/* ---------- italics come from the text face: the label faces have none ---------- */
+.slabel.ongoing{font-family:var(--fb);font-style:italic;font-size:13px;letter-spacing:.02em}
+.opt{font-family:var(--fb);font-size:1.25em}
+/* ---------- steady digits wherever a clock runs ---------- */
+.sky{--fn:var(--ft)}
+.sky.t-forum,.sky.t-cinzel{--fn:'Cormorant Garamond',Georgia,serif}
+.timer,.tn{font-family:var(--fn);font-variant-numeric:tabular-nums lining-nums}
+.tn{font-weight:600;font-size:1.2em;letter-spacing:.02em}
+/* ---------- dialogs sit on a veil, so they can be a little more solid; pointed buttons get their focus ring on the wrapper ---------- */
+.resultcard,.guide{--ga:.88;--gb:.94}
+.sky.g-frost .resultcard,.sky.g-frost .guide{--ga:.62;--gb:.74}
+.cbox{padding:30px 44px 34px;border-radius:12px 64px 12px 64px;border:1px solid rgba(255,226,140,.6);background:var(--gsheen),linear-gradient(180deg,rgba(44,34,72,.96),rgba(10,10,36,.97));box-shadow:0 0 90px rgba(255,214,130,.22),0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22)}
+.go:focus-visible{outline:none;box-shadow:none}
+.launch:has(.go:focus-visible){outline:2px solid rgb(var(--ui));outline-offset:4px;border-radius:4px}
+.sessionbar{width:min(980px,calc(100% - 24px))}
+.sbtns{margin-left:auto}
+.sessionbar .go.fit{min-width:0;padding:8px 36px}
+.dial{touch-action:none}
+
+/* ---------- tidy rows: names keep their line, numbers keep their columns ---------- */
+.goalpanel .srow{justify-content:space-between;gap:2px 12px}
+.goalpanel .sname{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.goalpanel .swhen{flex:none}
+.log{table-layout:fixed;font-size:15.5px}
+.log thead th{padding:9px 6px 7px;font-size:10px;letter-spacing:.12em}
+.log td,.log tbody th{padding:7px 6px;overflow-wrap:anywhere}
+.log td:first-child,.log thead th:first-child,.log tbody tr > :first-child{padding-left:12px}
+.log .ib.tiny{width:28px;height:36px;margin-left:-4px}
+.bar > span:first-child{width:66px}
+.rbars .bar > span:first-child{width:66px}
+
+@media (max-width:720px){
+.cbox{padding:24px 20px 26px;border-radius:10px 40px 10px 40px}
+.sky{--ga:.94;--gb:.97}
+.sky.g-frost{--ga:.72;--gb:.82}
+.ctrls .opt{display:none}
+.in-session .toast{bottom:auto}
+.sbtns{width:100%;margin-left:0}
+.sbtns .launch{flex:1 1 auto}
+.sbtns .go.fit{width:100%}
+.goalpanel .fl{font-size:9.5px;letter-spacing:.08em}
+.intro .go.fit{min-width:230px}
+.ititle{white-space:normal;font-size:clamp(34px,10vw,44px)}
+.deck{grid-template-columns:repeat(3,minmax(0,1fr))}
+.guide{border-radius:10px 40px 10px 40px}
+.resultcard{border-radius:10px 40px 10px 40px;padding:24px 20px}
+.sessionbar{border-radius:10px 30px 10px 30px}
+.rnum .in{font-size:36px}
+.panel{border-top-right-radius:22px}
+.orn{width:170px;height:148px}
+.goalpanel .fact{padding:9px 12px 8px 14px}
+.goalpanel .plan{padding:18px 22px 20px}
+.dial{--rn:122px}
+.hud{padding:12px}
+.title{font-size:24px}
+.now{font-size:11px;letter-spacing:.08em}
+.ctrls{gap:6px}
+.hint{font-size:16px}
+.hint .long{display:none}
+.hint .short{display:inline}
+.edge{top:auto;bottom:138px;transform:none}
+.edge:hover{transform:scale(1.04)}
+.zonecap{top:120px}
+.zh{font-size:24px}
+.help .hl-long{display:none}
+.help .hl-short{display:inline}
+.guide{padding:22px 20px}
+.gh{font-size:23px}
+.acts{width:100%}
+.acts .btn{flex:1 1 150px}
+.pill{top:150px}
+.panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:62%;border-radius:22px;padding:18px 18px 24px;gap:14px}
+.ptitle{font-size:24px}
+.facts{gap:6px}
+.fact{padding:9px 9px 8px}
+.fv{font-size:15px}
+.fs{font-size:14.5px}
+.planbig{font-size:25px}
+.sessionbar{bottom:8px;padding:12px 14px;gap:10px 14px}
+.timer{font-size:34px}
+.stimer{min-width:0}
+.ctitle{font-size:31px}
+.toast{bottom:auto;top:150px}
+.has-panel .hud.top{display:none}
+.mark{max-width:160px;padding:5px 10px 6px;font-size:11.5px}
+.mark .msub{font-size:13.5px}
+.btn{letter-spacing:.04em}
+.has-panel .pill,.has-panel .toast{top:12px}
+}
+@media (max-height:720px){
+.guide{gap:10px;padding:20px 24px}
+.gh{font-size:23px}
+.gsteps{gap:9px}
+.gd,.gtip{font-size:15.5px;line-height:1.3}
+.gnum{width:28px;height:28px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+.panel,.sessionbar,.resultcard,.celebrate,.toast{animation:none}
+.skybg,.hint{transition:none}
+.card,.stone .gem,.stone .slab,.dial .sun,.dial .tick::before,.go,.goalpanel .starbtn::before,.nnode::before{transition:none}
+.crest.pa .cmini,.crest.pb .cmini,.nopts,.itop,.ibot,.intro.out,.intro.out .itop,.intro.out .ibot{animation:none}
+.hud,.edge,.labels{transition:none}
+.intro.out{opacity:0}
+.card:hover,.card[aria-pressed=true]{transform:none}
+.edge.pinga,.edge.pingb{animation:none}
+.flash{display:none}
+.title{transition:none}
+.title:hover{transform:none}
+.glass .st,.pill .pdot{animation:none}
+.glass .arc{transition:none}
+}
+</style>
+</helmet>
+<div class="{{skyCls}}">
+<canvas class="skybg" ref="{{setSkyCanvas}}" aria-hidden="true"></canvas>
+<div class="aura" ref="{{setAura}}" aria-hidden="true"></div>
+<div class="aura" ref="{{setAuraSoul}}" aria-hidden="true"></div>
+<canvas class="rays" ref="{{setRaysA}}" aria-hidden="true"></canvas>
+<canvas class="rays" ref="{{setRaysB}}" aria-hidden="true"></canvas>
+<canvas class="stage sky2d" ref="{{setCanvas}}" aria-hidden="true"></canvas>
+<canvas class="stage" ref="{{setGL}}" aria-label="{{stageLabel}}"></canvas>
+<div class="labels" ref="{{setLabels}}">
+<sc-for list="{{marks}}" as="m" hint-placeholder-count="4">
+<button type="button" class="mark {{m.cls}}" data-gid="{{m.id}}" style="--glow: {{m.glow}}; --gc: {{m.gc}}; --gcl: {{m.gcl}}" aria-label="{{m.aria}}" onClick="{{m.open}}"><span class="mname">{{m.name}}</span><span class="msub">{{m.sub}}</span></button>
+</sc-for>
+<sc-for list="{{starLabels}}" as="sl" hint-placeholder-count="0">
+<span class="slabel {{sl.cls}}" data-star="{{sl.key}}" aria-hidden="true">{{sl.name}}</span>
+</sc-for>
+</div>
+<sc-if value="{{flashOn}}" hint-placeholder-val="{{ false }}">
+<div class="{{flashCls}}" style="--fx: {{fx}}px; --fy: {{fy}}px"></div>
+</sc-if>
+<sc-if value="{{showIntro}}" hint-placeholder-val="{{ true }}">
+<section class="{{introCls}}" aria-label="Welcome">
+<div class="itop">
+<p class="now"><span>{{dateLabel}}</span><span class="dot" aria-hidden="true"></span><span>{{timeLabel}}</span></p>
+<p class="ititle">Lodestar</p>
+<p class="imotto">If not now, when?</p>
+<p class="isub">{{introSub}}</p>
+</div>
+<div class="ibot">
+<p class="ihook"><b>{{dayPctLabel}}</b> of today is still yours.</p>
+<div class="launch"><button type="button" class="go fit" onClick="{{enterSky}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"></path></svg>Enter your sky</button></div>
+<p class="itip">Drag the sundial to spin it. Tap the sky for a shooting star.</p>
+</div>
+</section>
+</sc-if>
+<header class="hud top">
+<div class="brand">
+<h1 class="title">Lodestar</h1>
+<p class="now"><span>{{dateLabel}}</span><span class="dot" aria-hidden="true"></span><span>{{timeLabel}}</span><span class="dot" aria-hidden="true"></span><span>{{dayLeft}}</span></p>
+</div>
+<nav class="ctrls" aria-label="Spin the sundial, zoom, and fly into your constellations">
+<button type="button" class="btn ghost small help" onClick="{{openGuide}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.3-2.6 3.9"></path><path d="M12 17.4v.2"></path></svg><span class="hl-long">How it works</span><span class="hl-short">Help</span></button>
+<button type="button" class="ib opt" aria-label="Zoom in" title="Zoom in" onClick="{{zoomIn}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button type="button" class="ib opt" aria-label="Zoom out" title="Zoom out" onClick="{{zoomOut}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<button type="button" class="ib opt" aria-label="Spin the sundial to the left" title="Spin the sundial to the left" onClick="{{spinLeft}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 13a7.5 7.5 0 1 0 2.2-6.3"></path><path d="M4.5 3.5v4h4"></path></svg></button>
+<button type="button" class="ib opt" aria-label="Spin the sundial to the right" title="Spin the sundial to the right" onClick="{{spinRight}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 13a7.5 7.5 0 1 1-2.2-6.3"></path><path d="M19.5 3.5v4h-4"></path></svg></button>
+<sc-if value="{{notSpace}}" hint-placeholder-val="{{ true }}"><button type="button" class="ib" aria-label="Fly into your constellations" title="Fly into your constellations" onClick="{{intoSpace}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-6 5 3 6-8"></path><circle cx="4" cy="17" r="1.6" fill="currentColor"></circle><circle cx="9" cy="11" r="1.6" fill="currentColor"></circle><circle cx="14" cy="14" r="1.6" fill="currentColor"></circle><circle cx="20" cy="6" r="2.2" fill="currentColor"></circle></svg></button></sc-if>
+<sc-if value="{{inSpace}}" hint-placeholder-val="{{ false }}"><button type="button" class="ib" aria-label="Back to the sundial" title="Back to the sundial" onClick="{{backToDial}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg></button></sc-if>
+<button type="button" class="ib" aria-label="Face the sundial forward and see the whole sky" title="Face the sundial forward and see the whole sky" onClick="{{recenter}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"></circle><circle cx="12" cy="12" r="1.6"></circle><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"></path></svg></button>
+</nav>
+</header>
+<sc-if value="{{showHud}}" hint-placeholder-val="{{ true }}">
+<footer class="hud bottom">
+<sc-if value="{{notSpace}}" hint-placeholder-val="{{ true }}"><p class="{{hintCls}}"><span class="long">Each constellation is one of your goals. Tap one to open it, or start a session to work on one. The sundial in the middle is a clock: its beam of light points to the time. Drag it to spin it, or drag the sky to move around.</span><span class="short">Each constellation is a goal. Tap one to open it.</span><span class="save">{{saveNote}}</span></p></sc-if>
+<sc-if value="{{zoneDone}}" hint-placeholder-val="{{ false }}"><p class="{{hintCls}}"><span class="long">Every goal you reach comes to rest here. Tap one to look back at how you got there.</span><span class="short">Goals you have reached. Tap one to look back.</span><span class="save">{{saveNote}}</span></p></sc-if>
+<sc-if value="{{inSpace}}" hint-placeholder-val="{{ false }}"><p class="{{hintCls}}"><span class="long">These are your goals, up close. Tap a constellation to open it, and drag to move around. The sundial button at the top takes you back.</span><span class="short">Tap a constellation to open it.</span><span class="save">{{saveNote}}</span></p></sc-if>
+<div class="acts">
+<button type="button" class="btn ghost" onClick="{{openNew}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"></path></svg>New goal</button>
+<button type="button" class="btn gold" onClick="{{openBegin}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg>{{beginLabel}}</button>
+</div>
+</footer>
+</sc-if>
+<sc-if value="{{showEdge}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{zoneHome}}" hint-placeholder-val="{{ true }}"><button type="button" class="{{edgeCls}}" onClick="{{goDone}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"></path></svg><span>{{reachedLabel}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></sc-if>
+<sc-if value="{{zoneDone}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn ghost edge left" onClick="{{goHome}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg><span>Back to my goals</span></button></sc-if>
+</sc-if>
+<sc-if value="{{zoneDone}}" hint-placeholder-val="{{ false }}"><div class="zonecap"><h2 class="zh">Reached goals</h2><p class="zs">{{reachedSub}}</p></div></sc-if>
+<sc-if value="{{cineOn}}" hint-placeholder-val="{{ false }}"><p class="skip" role="status">Tap anywhere to skip</p></sc-if>
+<sc-if value="{{showPill}}" hint-placeholder-val="{{ false }}">
+<div class="pill" role="status"><span class="pdot" aria-hidden="true"></span><span>Session running · <b class="tn">{{elapsed}}</b></span><button type="button" class="btn gold small" onClick="{{backToSession}}">Back to the session</button></div>
+</sc-if>
+<sc-if value="{{showGoal}}" hint-placeholder-val="{{ false }}">
+<section class="panel goalpanel" style="--gc: {{gGc}}; --gcl: {{gGcl}}; --th: {{gTh}}; --st: {{gSt}}" aria-label="{{gTitle}}" onKeyDown="{{panelKey}}">
+<svg class="orn" viewBox="0 0 230 200" fill="none" aria-hidden="true"><path d="M-6 26 A 214 214 0 0 0 214 206" stroke="currentColor" stroke-width="1.6" stroke-dasharray="0.1 9" stroke-linecap="round"></path><path d="M44 -8 A 180 180 0 0 0 238 150" stroke="currentColor" stroke-width=".8" opacity=".55"></path><path d="M96 -8 A 132 132 0 0 0 238 96" stroke="currentColor" stroke-width=".8" opacity=".3"></path><path d="M62 92l2.4 8.6 8.6 2.4-8.6 2.4-2.4 8.6-2.4-8.6-8.6-2.4 8.6-2.4z" fill="currentColor"></path><path d="M150 150l1.6 5.4 5.4 1.6-5.4 1.6-1.6 5.4-1.6-5.4-5.4-1.6 5.4-1.6z" fill="currentColor" opacity=".8"></path><path d="M118 40l1.2 4 4 1.2-4 1.2-1.2 4-1.2-4-4-1.2 4-1.2z" fill="currentColor" opacity=".7"></path></svg>
+<div class="phead"><p class="eyebrow">{{gEyebrow}}</p><button type="button" class="ib" aria-label="Back to the whole sky" onClick="{{closePanel}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="{{crestCls}}" aria-hidden="true"><span class="cmini"><i class="th"></i><i class="sp"></i></span></div>
+<h2 class="ptitle">{{gTitle}}</h2>
+<sc-if value="{{gHasWhy}}" hint-placeholder-val="{{ true }}"><p class="why">“{{gWhy}}”</p></sc-if>
+<div class="facts">
+<div class="fact"><span class="fl">{{gBeginLabel}}</span><span class="fv">{{gBegin}}</span><span class="fs">{{gBeginSub}}</span></div>
+<div class="fact"><span class="fl">Steps done</span><span class="fv">{{gLit}}</span><span class="fs">{{gLitSub}}</span></div>
+<div class="fact"><span class="fl">Time worked</span><span class="fv">{{gTotal}}</span><span class="fs">{{gTotalSub}}</span></div>
+</div>
+<h3 class="sec">Steps <span class="secsub">each one is a star</span></h3>
+<ul class="stops">
+<sc-for list="{{stopRows}}" as="r" hint-placeholder-count="3">
+<li class="stop {{r.cls}}"><sc-if value="{{r.isFinish}}" hint-placeholder-val="{{ true }}"><button type="button" class="starbtn" aria-pressed="{{r.pressed}}" aria-label="{{r.aria}}" onClick="{{r.toggle}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1-8.1-2.4 8.1-2.4z" fill="{{r.fill}}" stroke="{{r.stroke}}" stroke-width="1.3" stroke-linejoin="round"></path></svg></button></sc-if><sc-if value="{{r.isOngoing}}" hint-placeholder-val="{{ false }}"><span class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1-8.1-2.4 8.1-2.4z"></path><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1-8.1-2.4 8.1-2.4z" transform="rotate(45 12 12) scale(.72) translate(4.67 4.67)"></path></svg></span></sc-if><div class="sbody"><div class="srow"><span class="sname">{{r.name}}</span><span class="swhen">{{r.when}}</span></div><div class="srow2"><button type="button" class="kindbtn mini" aria-label="{{r.kindToggleLabel}}" title="Switch between until done and ongoing" onClick="{{r.kindToggle}}">{{r.kindLabel}}</button></div><sc-if value="{{r.hasBar}}" hint-placeholder-val="{{ true }}"><span class="sbar"><span class="sfill" style="width: {{r.pct}}%"></span></span></sc-if></div><button type="button" class="ib tiny" aria-label="{{r.removeLabel}}" onClick="{{r.remove}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></li>
+</sc-for>
+</ul>
+<form class="addform" onSubmit="{{addStop}}">
+<span class="addnode" aria-hidden="true"></span>
+<div class="addbody">
+<div class="field"><label for="g-newstop">Add a step</label><input id="g-newstop" class="in" type="text" maxlength="40" placeholder="e.g. Record the voice-over" value="{{newStop}}" onChange="{{setNewStop}}"></div>
+<div class="addrow">
+<div class="chips slant" role="group" aria-label="What kind of step"><button type="button" class="chip" aria-pressed="{{newKindFinish}}" onClick="{{pickNewFinish}}">Until done</button><button type="button" class="chip" aria-pressed="{{newKindOngoing}}" onClick="{{pickNewOngoing}}">Ongoing</button></div>
+<sc-if value="{{newIsFinish}}" hint-placeholder-val="{{ true }}"><input class="in hours" type="number" min="0.25" max="500" step="0.25" aria-label="About how many hours it needs, if you know" placeholder="hours?" value="{{newHours}}" onChange="{{setNewHours}}"></sc-if>
+<button type="submit" class="btn ghost small">Add</button>
+</div>
+</div>
+</form>
+<div class="{{planCls}}">
+<p class="eyebrow">Your next session</p>
+<p class="planbig">{{planBig}}</p>
+<p class="plantext">{{planText}}</p>
+<sc-if value="{{gOpen}}" hint-placeholder-val="{{ true }}"><div class="launch"><button type="button" class="go" onClick="{{beginThis}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"></path></svg>Start a session</button></div></sc-if>
+</div>
+<div class="when">
+<div class="field"><label for="g-start">Start date</label><input id="g-start" class="in" type="date" value="{{gStart}}" onChange="{{setGStart}}"></div>
+<sc-if value="{{gCanBeginToday}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn ghost small" onClick="{{beginToday}}">Start today</button></sc-if>
+</div>
+<h3 class="sec">Sessions <span class="secsub">time planned vs time spent</span></h3>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}">
+<div class="tbox">
+<table class="log">
+<thead><tr><th scope="col" style="width: 14%">Date</th><th scope="col" style="width: 26%">Work</th><th scope="col" style="width: 19%">Planned</th><th scope="col" style="width: 19%">Spent</th><th scope="col" style="width: 15%">Gap</th><th scope="col" style="width: 7%"><span class="sr">Remove</span></th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="e" hint-placeholder-count="3">
+<tr><td class="nw">{{e.date}}</td><th scope="row">{{e.what}}</th><td class="nw">{{e.guess}}</td><td class="nw">{{e.actual}}</td><td class="nw"><span class="{{e.cls}}">{{e.gap}}</span></td><td><button type="button" class="ib tiny" aria-label="{{e.removeLabel}}" onClick="{{e.remove}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="muted">No sessions yet. Start one and the time logs itself.</p></sc-if>
+<button type="button" class="linkbtn" aria-expanded="{{pastAttr}}" onClick="{{togglePast}}">{{pastLabel}}</button>
+<sc-if value="{{pastOpen}}" hint-placeholder-val="{{ false }}">
+<form class="pastform" onSubmit="{{addPast}}">
+<div class="field wide"><label for="p-what">What you worked on</label><input id="p-what" class="in" type="text" maxlength="40" value="{{pWhat}}" onChange="{{setPWhat}}"></div>
+<div class="field"><label for="p-guess">Planned, in minutes</label><input id="p-guess" class="in" type="number" min="1" max="600" value="{{pGuess}}" onChange="{{setPGuess}}"></div>
+<div class="field"><label for="p-actual">Spent, in minutes</label><input id="p-actual" class="in" type="number" min="1" max="600" value="{{pActual}}" onChange="{{setPActual}}"></div>
+<sc-if value="{{hasPErr}}" hint-placeholder-val="{{ false }}"><p class="err wide" role="alert">{{pErr}}</p></sc-if>
+<div class="wide"><button type="submit" class="btn gold small">Add to the log</button></div>
+</form>
+</sc-if>
+<sc-if value="{{hasGroups}}" hint-placeholder-val="{{ true }}">
+<h3 class="sec">Your averages</h3>
+<div class="avgs">
+<sc-for list="{{groups}}" as="a" hint-placeholder-count="2">
+<div class="avg">
+<div class="avgtop"><span>{{a.name}}</span><span class="avgn">{{a.n}}</span></div>
+<div class="bar"><span>Planned</span><span class="track"><span class="fill g" style="width: {{a.expPct}}%"></span></span><b>{{a.exp}}</b></div>
+<div class="bar"><span>Spent</span><span class="track"><span class="fill r" style="width: {{a.actPct}}%"></span></span><b>{{a.act}}</b></div>
+<p class="verdict">{{a.verdict}}</p>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div class="pfoot">
+<button type="button" class="btn {{finishCls}}" aria-pressed="{{finishPressed}}" onClick="{{toggleFinish}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"></path></svg>{{finishLabel}}</button>
+<sc-if value="{{noDelAsk}}" hint-placeholder-val="{{ true }}"><button type="button" class="linkbtn" onClick="{{askDelete}}">Remove this goal</button></sc-if>
+<sc-if value="{{delAsk}}" hint-placeholder-val="{{ false }}"><span class="delq">Remove it and its log?</span><button type="button" class="btn small danger" onClick="{{confirmDelete}}">Yes, remove it</button><button type="button" class="linkbtn" onClick="{{cancelDelete}}">Keep it</button></sc-if>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{showNew}}" hint-placeholder-val="{{ false }}">
+<form class="panel newgoal" aria-label="Add a goal" onSubmit="{{saveNew}}" onKeyDown="{{panelKey}}" style="--th: {{nTh}}; --st: {{nSt}}">
+<svg class="orn" viewBox="0 0 230 200" fill="none" aria-hidden="true"><path d="M-6 26 A 214 214 0 0 0 214 206" stroke="currentColor" stroke-width="1.6" stroke-dasharray="0.1 9" stroke-linecap="round"></path><path d="M44 -8 A 180 180 0 0 0 238 150" stroke="currentColor" stroke-width=".8" opacity=".55"></path><path d="M96 -8 A 132 132 0 0 0 238 96" stroke="currentColor" stroke-width=".8" opacity=".3"></path><path d="M62 92l2.4 8.6 8.6 2.4-8.6 2.4-2.4 8.6-2.4-8.6-8.6-2.4 8.6-2.4z" fill="currentColor"></path><path d="M150 150l1.6 5.4 5.4 1.6-5.4 1.6-1.6 5.4-1.6-5.4-5.4-1.6 5.4-1.6z" fill="currentColor" opacity=".8"></path><path d="M118 40l1.2 4 4 1.2-4 1.2-1.2 4-1.2-4-4-1.2 4-1.2z" fill="currentColor" opacity=".7"></path></svg>
+<div class="phead"><p class="eyebrow">New goal</p><button type="button" class="ib" aria-label="Close without saving" onClick="{{closePanel}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="{{nCrestCls}}" aria-hidden="true"><span class="cmini"><i class="th"></i><i class="sp"></i></span></div>
+<p class="crestnote">{{nCrestNote}}</p>
+<h2 class="ptitle">Add a goal</h2>
+<p class="lead">It shows up in your sky as a constellation. The one above grows as you add steps.</p>
+<div class="field"><label for="n-title">Your goal</label><input id="n-title" class="in big" type="text" maxlength="60" placeholder="e.g. Finish my first short film" value="{{nTitle}}" onChange="{{setNTitle}}"></div>
+<div class="field"><label for="n-why">Why it matters <span class="opt">(optional)</span></label><input id="n-why" class="in" type="text" maxlength="90" placeholder="Because…" value="{{nWhy}}" onChange="{{setNWhy}}"></div>
+<div class="field">
+<span class="lbl">When do you start?</span>
+<div class="chips slant">
+<sc-for list="{{startChips}}" as="c" hint-placeholder-count="5"><button type="button" class="chip" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
+</div>
+<sc-if value="{{nPick}}" hint-placeholder-val="{{ false }}"><input id="n-start" class="in" type="date" aria-label="Start date" value="{{nStart}}" onChange="{{setNStart}}"></sc-if>
+<p class="note">{{nStartNote}}</p>
+</div>
+<div class="field">
+<span class="lbl">Steps to get there <span class="opt">(optional)</span></span>
+<p class="note">Each step becomes a star that fills as you give it time. A step is either <b>until done</b> (it has a finish line; add hours if you know roughly how long) or <b>ongoing</b> (something you keep giving time to, like practice).</p>
+<div class="ntrail">
+<sc-for list="{{nStops}}" as="r" hint-placeholder-count="3">
+<div class="{{r.cls}}"><span class="nnode" aria-hidden="true"><b>{{r.num}}</b></span><div class="nbody"><div class="nline"><label class="sr" for="n-stop-{{r.num}}">{{r.label}}</label><input id="n-stop-{{r.num}}" class="in" type="text" maxlength="40" placeholder="{{r.placeholder}}" value="{{r.name}}" onChange="{{r.set}}"><sc-if value="{{r.canRemove}}" hint-placeholder-val="{{ true }}"><button type="button" class="ib tiny" aria-label="{{r.removeLabel}}" onClick="{{r.remove}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></button></sc-if></div><sc-if value="{{r.hasName}}" hint-placeholder-val="{{ false }}"><div class="nopts"><div class="chips slant" role="group" aria-label="{{r.kindGroup}}"><button type="button" class="chip" aria-pressed="{{r.finPressed}}" onClick="{{r.pickFinish}}">Until done</button><button type="button" class="chip" aria-pressed="{{r.ongPressed}}" onClick="{{r.pickOngoing}}">Ongoing</button></div><sc-if value="{{r.isFinish}}" hint-placeholder-val="{{ true }}"><input class="in hours" type="number" min="0.25" max="500" step="0.25" aria-label="{{r.hoursLabel}}" placeholder="hours?" value="{{r.hours}}" onChange="{{r.setHours}}"></sc-if></div></sc-if></div></div>
+</sc-for>
+</div>
+<sc-if value="{{nCanAdd}}" hint-placeholder-val="{{ true }}"><button type="button" class="linkbtn" onClick="{{nAddStop}}">+ Add another step</button></sc-if>
+</div>
+<sc-if value="{{hasNErr}}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{nErr}}</p></sc-if>
+<div class="launch"><button type="submit" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"></path></svg>Add to my sky</button></div>
+<button type="button" class="linkbtn mid" onClick="{{closePanel}}">Cancel</button>
+</form>
+</sc-if>
+<sc-if value="{{showBegin}}" hint-placeholder-val="{{ false }}">
+<form class="panel begin" aria-label="Start a session" onSubmit="{{startSession}}" onKeyDown="{{panelKey}}" style="--gc: {{bGc}}; --gcl: {{bGcl}}">
+<svg class="orn" viewBox="0 0 230 200" fill="none" aria-hidden="true"><path d="M-6 26 A 214 214 0 0 0 214 206" stroke="currentColor" stroke-width="1.6" stroke-dasharray="0.1 9" stroke-linecap="round"></path><path d="M44 -8 A 180 180 0 0 0 238 150" stroke="currentColor" stroke-width=".8" opacity=".55"></path><path d="M96 -8 A 132 132 0 0 0 238 96" stroke="currentColor" stroke-width=".8" opacity=".3"></path><path d="M62 92l2.4 8.6 8.6 2.4-8.6 2.4-2.4 8.6-2.4-8.6-8.6-2.4 8.6-2.4z" fill="currentColor"></path><path d="M150 150l1.6 5.4 5.4 1.6-5.4 1.6-1.6 5.4-1.6-5.4-5.4-1.6 5.4-1.6z" fill="currentColor" opacity=".8"></path><path d="M118 40l1.2 4 4 1.2-4 1.2-1.2 4-1.2-4-4-1.2 4-1.2z" fill="currentColor" opacity=".7"></path></svg>
+<div class="phead"><p class="eyebrow">Session · {{timeLabel}}</p><button type="button" class="ib" aria-label="Back to the whole sky" onClick="{{closePanel}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<h2 class="ptitle">Start a session</h2>
+<p class="lead">Decide how much time to give this, and a timer keeps track while you work. Afterward you can see where the time really went.</p>
+<sc-if value="{{hasGoals}}" hint-placeholder-val="{{ true }}">
+<div class="field">
+<span class="lbl"><span class="stepn" aria-hidden="true"><b>1</b></span>Which goal?</span>
+<div class="deck" style="--cols: {{deckCols}}"><sc-for list="{{goalChips}}" as="c" hint-placeholder-count="3"><button type="button" class="card" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="--gc: {{c.gc}}; --gcl: {{c.gcl}}; --th: {{c.th}}; --st: {{c.st}}"><span class="cmini" aria-hidden="true"><i class="th"></i><i class="sp"></i></span><span class="cname">{{c.label}}</span><span class="csub">{{c.sub}}</span></button></sc-for></div>
+</div>
+<div class="field"><label for="b-what"><span class="stepn" aria-hidden="true"><b>2</b></span>What will you work on?</label>
+<sc-if value="{{hasStepChips}}" hint-placeholder-val="{{ true }}"><div class="trail"><sc-for list="{{stepChips}}" as="c" hint-placeholder-count="3"><button type="button" class="{{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}"><span class="gem" aria-hidden="true"></span><span class="link" aria-hidden="true"></span><span class="slab"><span class="sname">{{c.label}}</span><span class="csub">{{c.sub}}</span></span></button></sc-for></div></sc-if>
+<input id="b-what" class="in" type="text" maxlength="40" list="b-what-list" placeholder="e.g. Edit the cut" value="{{bWhat}}" onChange="{{setBWhat}}"><datalist id="b-what-list"><sc-for list="{{whatOptions}}" as="w" hint-placeholder-count="0"><option value="{{w.v}}"></option></sc-for></datalist></div>
+<div class="field">
+<label for="b-guess"><span class="stepn" aria-hidden="true"><b>3</b></span>How much time will you give it?</label>
+<div class="{{dialCls}}" style="--p: {{dialP}}" ref="{{setDial}}">
+<span class="ticks" aria-hidden="true"></span><span class="arc" aria-hidden="true"></span><span class="sun" aria-hidden="true"></span>
+<sc-for list="{{guessChips}}" as="c" hint-placeholder-count="6"><button type="button" class="tick" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="--a: {{c.deg}}deg"><span>{{c.short}}</span></button></sc-for>
+<div class="mid"><input id="b-guess" class="in" type="number" min="1" max="600" placeholder="45" value="{{bGuess}}" onChange="{{setBGuess}}"><span class="unit">minutes</span></div>
+</div>
+<p class="ends">{{endsLabel}}</p>
+</div>
+<sc-if value="{{hasHint}}" hint-placeholder-val="{{ false }}"><div class="hintbox"><p>{{hintText}}</p><button type="button" class="btn ghost small" onClick="{{useHint}}">{{hintButton}}</button></div></sc-if>
+<sc-if value="{{hasBErr}}" hint-placeholder-val="{{ false }}"><p class="err" role="alert">{{bErr}}</p></sc-if>
+<div class="launch"><button type="submit" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"></path></svg>Start the timer</button></div>
+</sc-if>
+<sc-if value="{{noGoals}}" hint-placeholder-val="{{ false }}">
+<p class="muted">Every goal in your sky is reached. Add a new goal to keep going.</p>
+<div class="rbtns"><button type="button" class="btn gold" onClick="{{openNew}}">Add a goal</button></div>
+</sc-if>
+</form>
+</sc-if>
+<sc-if value="{{showSession}}" hint-placeholder-val="{{ false }}">
+<section class="sessionbar" style="--gc: {{sGc}}; --gcl: {{sGcl}}" aria-label="Work session">
+<div class="{{glassCls}}" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="rim" cx="32" cy="32" r="27"></circle><circle class="arc" cx="32" cy="32" r="27" transform="rotate(-90 32 32)" stroke-dasharray="{{sArc}}"></circle><path class="tk" d="M32.00 12.40L32.00 8.40M42.60 13.64L43.80 11.56M50.36 21.40L52.44 20.20M51.60 32.00L55.60 32.00M50.36 42.60L52.44 43.80M42.60 50.36L43.80 52.44M32.00 51.60L32.00 55.60M21.40 50.36L20.20 52.44M13.64 42.60L11.56 43.80M12.40 32.00L8.40 32.00M13.64 21.40L11.56 20.20M21.40 13.64L20.20 11.56"></path><path class="thr" d="M17 46L26 39L36 30L46 17"></path><path class="st a" d="M17 41.8Q17.7 45.3 21.2 46Q17.7 46.7 17 50.2Q16.3 46.7 12.8 46Q16.3 45.3 17 41.8Z"></path><path class="st b" d="M26 33.6Q26.9 38.1 31.4 39Q26.9 39.9 26 44.4Q25.1 39.9 20.6 39Q25.1 38.1 26 33.6Z"></path><path class="st c" d="M36 23.4Q37.05 28.95 42.6 30Q37.05 31.05 36 36.6Q34.95 31.05 29.4 30Q34.95 28.95 36 23.4Z"></path><path class="st big" d="M46 2Q48.1 14.9 61 17Q48.1 19.1 46 32Q43.9 19.1 31 17Q43.9 14.9 46 2Z"></path></svg></div>
+<div class="sinfo"><p class="eyebrow">Working on</p><p class="swhat">{{sWhat}}</p><p class="sfor">for {{sGoal}}</p></div>
+<div class="stimer"><p class="timer" role="timer" aria-live="off">{{elapsed}}</p><p class="{{guessCls}}">{{guessLine}}</p></div>
+<div class="sbtns">
+<button type="button" class="linkbtn" onClick="{{cancelSession}}">Cancel</button>
+<button type="button" class="btn ghost" onClick="{{togglePause}}">{{pauseLabel}}</button>
+<div class="launch"><button type="button" class="go fit" onClick="{{stopSession}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>I'm done</button></div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{showResult}}" hint-placeholder-val="{{ false }}">
+<div class="veil">
+<form class="resultcard" aria-label="Log this session" onSubmit="{{saveResult}}">
+<p class="eyebrow">The clock stopped</p>
+<h2 class="rh">Nice work</h2>
+<div class="field"><label for="r-actual">Time you spent, in minutes</label><div class="rnum"><input id="r-actual" class="in big" type="number" min="1" max="600" value="{{rActual}}" onChange="{{setRActual}}"><span class="unit">minutes</span></div></div>
+<div class="rbars">
+<div class="bar"><span>Planned</span><span class="track"><span class="fill g" style="width: {{rPlanPct}}%"></span></span><b>{{rPlanText}}</b></div>
+<div class="bar"><span>Spent</span><span class="track"><span class="{{rSpentCls}}" style="width: {{rSpentPct}}%"></span></span><b>{{rSpentText}}</b></div>
+</div>
+<p class="gap">{{rGap}}</p>
+<sc-if value="{{rHasStop}}" hint-placeholder-val="{{ false }}"><button type="button" class="reach" aria-pressed="{{rReachPressed}}" onClick="{{toggleReach}}"><span class="rnode" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.4 8.1 8.1 2.4-8.1 2.4-2.4 8.1-2.4-8.1-8.1-2.4 8.1-2.4z" fill="{{rReachFill}}" stroke="#F2D27E" stroke-width="1.3" stroke-linejoin="round"></path></svg></span><span>{{rReachLabel}}</span></button></sc-if>
+<div class="rbtns"><div class="launch"><button type="submit" class="go fit">Save to the log</button></div><button type="button" class="linkbtn" onClick="{{discardResult}}">Throw it away</button></div>
+</form>
+</div>
+</sc-if>
+<sc-if value="{{showCelebrate}}" hint-placeholder-val="{{ false }}">
+<div class="celebrate" role="dialog" aria-modal="true" aria-label="Goal reached">
+<div class="cbox" style="--th: {{cTh}}; --st: {{cSt}}">
+<div class="crest reached" aria-hidden="true"><span class="cmini"><i class="th"></i><i class="sp"></i></span></div>
+<p class="eyebrow">Goal reached</p>
+<h2 class="ctitle">{{cTitle}}</h2>
+<p class="ctext">{{cText}}</p>
+<div class="rbtns center"><div class="launch"><button type="button" class="go fit" onClick="{{celebrateSky}}">Back to the sky</button></div><button type="button" class="btn ghost" onClick="{{celebrateStay}}">Stay here</button></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{showGuide}}" hint-placeholder-val="{{ false }}">
+<div class="veil guideveil">
+<section class="guide" role="dialog" aria-modal="true" aria-labelledby="guide-h" onKeyDown="{{guideKey}}">
+<p class="eyebrow">How it works</p>
+<h2 id="guide-h" class="gh">Your goals, as stars in the sky</h2>
+<ol class="gsteps">
+<li><span class="gnum" aria-hidden="true"><b>1</b></span><div><p class="gt">Add a goal</p><p class="gd">It appears in the sky as a constellation. Each step toward it is a star: something to finish, or something ongoing you keep giving time to.</p></div></li>
+<li><span class="gnum" aria-hidden="true"><b>2</b></span><div><p class="gt">Start a session when you work on it</p><p class="gd">Say what you will work on and how much time you want to give it. A timer keeps track while you work.</p></div></li>
+<li><span class="gnum" aria-hidden="true"><b>3</b></span><div><p class="gt">Watch your stars fill</p><p class="gd">Stars fill as you give them time, and light up when a step is done. You see where your time really goes, so planning gets easier.</p></div></li>
+</ol>
+<p class="gtip">The sundial in the middle is a clock: its beam of light points to the time. Drag it to spin it, or drag the sky to move around.</p>
+<sc-if value="{{hasExamples}}" hint-placeholder-val="{{ true }}"><p class="gtip">The constellations in the sky now are examples to explore.</p></sc-if>
+<div class="rbtns center">
+<div class="launch"><button id="guide-go" type="button" class="go fit" onClick="{{guideGo}}">{{guideGoLabel}}</button></div>
+<button type="button" class="btn ghost" onClick="{{guideLook}}">{{guideLookLabel}}</button>
+</div>
+<sc-if value="{{hasExamples}}" hint-placeholder-val="{{ true }}"><button type="button" class="linkbtn" onClick="{{guideClear}}">Remove the examples and start fresh</button></sc-if>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"typeface":{"editor":"enum","options":["Neohellenic","Gilda","Forum","Cinzel (before)"],"default":"Neohellenic"},"glass":{"editor":"enum","options":["Clear","Frosted","Solid"],"default":"Clear"},"opening":{"editor":"boolean","default":true},"finish":{"editor":"enum","options":["Cosmic","Brass","Silver"],"default":"Cosmic"},"backdrop":{"editor":"enum","options":["Clock","Halo"],"default":"Clock"},"$preview":{"width":1280,"height":860}}'>
+%%LOGIC%%
+</script>
+</body>
+</html>

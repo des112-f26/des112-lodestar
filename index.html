@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lodestar: turn your goals into constellations</title>
+<meta name="description" content="Lodestar is a goal app built from research on how cultures understand time. DES 112 final project by Justin Soungpanya.">
+<link rel="icon" href="assets/icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=GFS+Neohellenic:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<script>document.documentElement.className = 'js';</script>
+<style>
+:root{--night:#03051A;--ink:#F4F5FF;--soft:#CFD3F3;--dim:#98A0D2;--line:rgba(160,170,255,.22);--peri:167,157,255;--teal:98,227,224;--rose:255,157,187;--lime:215,230,124;--gold:242,210,126;--ac:var(--peri);--fd:'Cinzel Decorative',Georgia,serif;--fb:'GFS Neohellenic','Trebuchet MS',sans-serif}
+.c-peri{--ac:var(--peri)}.c-teal{--ac:var(--teal)}.c-rose{--ac:var(--rose)}.c-lime{--ac:var(--lime)}.c-gold{--ac:var(--gold)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
+body{margin:0;background:var(--night);color:var(--soft);font-family:var(--fb);font-size:20px;line-height:1.55;word-spacing:-.14em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{max-width:100%;height:auto;display:block}
+h1,h2,h3,p,ol,figure{margin:0}
+ol{padding:0;list-style:none}
+a{color:#CCC6FF}
+a:hover{color:#fff}
+a:focus-visible,video:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:4px}
+b{color:var(--ink)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+.wrap{width:min(1120px,100% - 44px);margin:0 auto}
+.skip{position:absolute;left:-999px;top:8px;z-index:30;background:#fff;color:#0A0F3C;padding:10px 16px;border-radius:8px}
+.skip:focus{left:12px}
+.s4{width:1em;height:1em;fill:currentColor;flex:none}
+
+/* ---------- top bar: the thread fills as you travel down the page ---------- */
+.bar{position:sticky;top:0;z-index:20;background:rgba(3,5,26,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bar .wrap{display:flex;align-items:center;gap:18px;min-height:62px}
+.bar .name{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:700;color:var(--ink);text-decoration:none;font-size:20px;word-spacing:0;margin-right:auto}
+.bar .name img{border-radius:24%}
+.bar nav{display:flex;gap:6px}
+.bar nav a{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--dim);padding:10px 10px;word-spacing:0;border-radius:8px;transition:color .2s}
+.bar nav a:hover,.bar nav a.on{color:#fff}
+.bar nav a.on{text-shadow:0 0 14px rgba(var(--peri),.9)}
+.prog{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line)}
+.prog i{position:absolute;left:0;top:0;height:1px;width:0;background:linear-gradient(90deg,rgba(var(--peri),.2),#fff)}
+.prog .s4{position:absolute;top:-7px;left:0;width:15px;height:15px;margin-left:-7px;color:#fff;filter:drop-shadow(0 0 5px rgba(var(--peri),1))}
+
+/* ---------- the pointed button, as in the app ---------- */
+.go{--pt:20px;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 34px;font-family:var(--fb);font-weight:700;font-size:16px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;word-spacing:0;color:#0A0F3C;background:linear-gradient(180deg,#fff,#C6CBFF);clip-path:polygon(var(--pt) 0,calc(100% - var(--pt)) 0,100% 50%,calc(100% - var(--pt)) 100%,var(--pt) 100%,0 50%);transition:filter .2s,transform .2s}
+.go:hover{color:#0A0F3C;filter:brightness(1.08);transform:translateY(-1px)}
+.go:focus-visible{outline:none;background:#fff;box-shadow:inset 0 0 0 3px #5B4FD6}
+.go .s4{width:15px;height:15px}
+.go.ghost{color:var(--ink);background:rgba(190,196,255,.75)}
+.go.ghost::before{content:'';position:absolute;inset:1.5px;z-index:-1;background:#0B1040;clip-path:polygon(calc(var(--pt) - .6px) 0,calc(100% - var(--pt) + .6px) 0,100% 50%,calc(100% - var(--pt) + .6px) 100%,calc(var(--pt) - .6px) 100%,0 50%)}
+.go.ghost:hover{color:#fff}
+.go.ghost:hover::before{background:#161D66}
+.go.ghost:focus-visible{background:#fff;box-shadow:none}
+.go.sm{min-height:40px;padding:0 22px;font-size:13px;--pt:14px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.cta.mid{justify-content:center;margin-top:34px}
+
+/* ---------- the constellation of sections, down the left edge ---------- */
+.rail{position:fixed;z-index:15;left:max(16px,calc((100vw - 1120px) / 2 - 118px));top:50%;width:60px;height:368px;margin-top:-170px;display:none}
+.rail > svg{position:absolute;inset:0;width:60px;height:368px;overflow:visible}
+.rail > svg path{fill:none;stroke:rgba(var(--peri),.4);stroke-width:1.2}
+.rail a{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;display:grid;place-items:center;color:rgba(200,205,255,.55);text-decoration:none;transition:color .3s,transform .3s}
+.rail a .s4{width:14px;height:14px;transition:width .3s,height .3s,filter .3s}
+.rail a span{position:absolute;left:34px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;word-spacing:0;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s;text-shadow:0 1px 8px #000}
+.rail a:hover,.rail a.on{color:#fff}
+.rail a:hover span,.rail a:focus-visible span{opacity:1}
+.rail a.on .s4{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(var(--peri),1)) drop-shadow(0 0 14px rgba(var(--peri),.7))}
+@media (min-width:1400px){.rail{display:block}}
+
+/* ---------- sections ---------- */
+section{position:relative;padding:clamp(72px,10vw,128px) 0}
+section + section::before{content:'';position:absolute;left:50%;top:0;width:min(1120px,100% - 44px);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(var(--peri),.45) 30%,rgba(var(--peri),.45) 70%,transparent)}
+#question{background:radial-gradient(760px 520px at 86% 40%,rgba(var(--peri),.13),transparent 70%)}
+#research{background:radial-gradient(820px 620px at 8% 12%,rgba(var(--teal),.1),transparent 70%),radial-gradient(760px 620px at 96% 62%,rgba(var(--rose),.08),transparent 70%)}
+#ideas{background:radial-gradient(760px 520px at 80% 30%,rgba(var(--rose),.1),transparent 70%)}
+#process{background:radial-gradient(900px 700px at 12% 40%,rgba(var(--lime),.07),transparent 70%)}
+#app{background:radial-gradient(900px 620px at 50% 26%,rgba(var(--peri),.16),transparent 70%)}
+#reflection{background:radial-gradient(760px 520px at 14% 70%,rgba(var(--teal),.09),transparent 70%)}
+.sh{display:flex;flex-direction:column;gap:16px;margin-bottom:48px;max-width:900px}
+.eyebrow{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--peri));word-spacing:0}
+.eyebrow .no{font-family:var(--fd);font-size:20px;letter-spacing:.04em;color:#fff}
+.eyebrow .s4{width:13px;height:13px;color:#fff;filter:drop-shadow(0 0 4px rgba(var(--peri),1))}
+.eyebrow.sm{font-size:13px;margin-bottom:14px}
+h2{font-family:var(--fd);font-weight:700;color:var(--ink);font-size:clamp(30px,4.6vw,52px);line-height:1.08;word-spacing:0;text-shadow:0 0 34px rgba(var(--peri),.35)}
+h3{color:var(--ink);font-size:24px;line-height:1.22}
+.lead{font-size:clamp(21px,2.2vw,25px);color:#DEE1F8;max-width:780px}
+.subh{margin:72px 0 26px;display:flex;align-items:baseline;justify-content:space-between;gap:10px 24px;flex-wrap:wrap}
+.subh h3{font-family:var(--fd);font-size:clamp(24px,2.8vw,32px);word-spacing:0}
+.subh p{color:var(--dim);font-style:italic;font-size:19px}
+.more{font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;word-spacing:0}
+.todo{margin:22px 0;border:2px dashed rgba(var(--gold),.65);border-radius:14px;padding:16px 20px;color:#F7E6B4;font-size:17px;background:rgba(var(--gold),.07)}
+
+/* the cut-corner slab, as in the app's panels */
+.slab{--cut:20px;position:relative;isolation:isolate;padding:28px 30px}
+.slab::before,.slab::after{content:'';position:absolute;inset:0;z-index:-1;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.slab::before{background:linear-gradient(150deg,rgba(var(--ac),.95),rgba(var(--ac),.25) 34%,rgba(160,170,255,.16) 70%,rgba(var(--ac),.5))}
+.slab::after{inset:1px;background:linear-gradient(170deg,rgba(var(--ac),.14),rgba(20,27,94,.92) 34%,#0A0F3C)}
+.slab p + p{margin-top:12px}
+.tag{font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--ac));word-spacing:0;margin-bottom:10px}
+.stub{margin-top:18px !important;padding-top:14px;border-top:1px dashed rgba(var(--ac),.55);font-size:18px;color:#E2E5FA}
+.stub b{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--ac));word-spacing:0;margin-bottom:2px}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(28px,5vw,56px) 0 78px;min-height:calc(100vh - 62px);display:flex;flex-direction:column;justify-content:center;background:radial-gradient(900px 700px at 76% 46%,rgba(70,60,210,.3),transparent 68%),radial-gradient(700px 500px at 0% 100%,rgba(30,60,170,.24),transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.who{font-weight:700;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);word-spacing:0}
+.who i{font-style:normal;color:rgb(var(--peri));margin:0 4px}
+.hero h1{margin:22px 0 0 -22px}
+.hero .wm{width:min(560px,100%)}
+.motto{font-family:var(--fd);font-weight:700;font-size:clamp(15px,1.6vw,20px);letter-spacing:.24em;text-transform:uppercase;color:rgb(var(--peri));word-spacing:0;margin-top:-6px}
+.pitch{margin-top:22px;font-size:clamp(23px,2.5vw,29px);line-height:1.32;color:#E8EAFB;max-width:540px}
+.today{margin-top:24px;font-style:italic;font-size:19px;color:var(--dim)}
+.today b{font-style:normal;font-size:24px;color:#fff;font-variant-numeric:tabular-nums}
+.hero-art{position:relative;justify-self:center;width:min(640px,112%);margin:-30px -60px -30px 0}
+.hero-art .dial{width:100%;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 44%,transparent 68%);mask-image:radial-gradient(circle at 50% 50%,#000 44%,transparent 68%);animation:breathe 9s ease-in-out infinite}
+.hero-art .ic{position:absolute;left:10%;bottom:11%;width:19%;border-radius:24%;transform:rotate(-7deg);box-shadow:0 16px 40px rgba(0,0,0,.65),0 0 0 1px rgba(200,205,255,.25)}
+.tw{position:absolute;color:#fff;font-size:18px;line-height:0;filter:drop-shadow(0 0 6px rgba(var(--peri),1));animation:glint 4.2s ease-in-out infinite}
+.tw.t1{left:16%;top:17%;font-size:22px}
+.tw.t2{right:13%;top:25%;font-size:14px;animation-delay:-1.4s}
+.tw.t3{right:20%;bottom:15%;font-size:17px;animation-delay:-2.8s}
+@keyframes glint{0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1.1);opacity:1}}
+@keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.down{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--dim);word-spacing:0;padding:10px 14px;white-space:nowrap}
+.down svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+
+/* ---------- the question: two kinds of time ---------- */
+.duo{display:grid;grid-template-columns:1fr 56px 1fr;align-items:stretch}
+.duo .slab{padding:34px 36px 36px}
+.duo .chronos{--ac:var(--teal)}
+.duo .kairos{--ac:var(--peri)}
+.big{color:#fff;line-height:1.05;margin:6px 0 20px;min-height:74px;display:flex;align-items:center}
+.clock{font-weight:700;font-size:clamp(44px,5.6vw,68px);font-variant-numeric:tabular-nums lining-nums;letter-spacing:.02em;word-spacing:0;text-shadow:0 0 26px rgba(var(--teal),.6)}
+.when{font-family:var(--fd);font-weight:700;font-size:clamp(26px,3.3vw,40px);word-spacing:0;text-shadow:0 0 26px rgba(var(--peri),.8)}
+.join{position:relative;display:grid;place-items:center;color:#fff}
+.join::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,rgba(var(--teal),.8),rgba(var(--peri),.8))}
+.join .s4{position:relative;width:26px;height:26px;filter:drop-shadow(0 0 8px rgba(var(--peri),1));animation:glint 4.2s ease-in-out infinite}
+.who-for{margin-top:54px;padding-left:26px;border-left:2px solid rgba(var(--peri),.7)}
+
+/* ---------- research ---------- */
+.asked{margin-bottom:34px}
+.asked ol{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 28px}
+.asked li{display:flex;gap:16px;align-items:flex-start;font-size:18px;line-height:1.4;color:#DDE0F7}
+.asked li span{flex:none;width:30px;height:30px;margin:2px 0 0 6px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;position:relative;isolation:isolate}
+.asked li span::before{content:'';position:absolute;inset:0;z-index:-1;transform:rotate(45deg);border:1px solid rgba(var(--teal),.9);background:rgba(var(--teal),.16)}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;padding-bottom:44px}
+.person:nth-child(even){margin-top:44px;margin-bottom:-44px}
+.person .ph{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.mini{width:112px;height:52px;flex:none;overflow:visible}
+.mini .th{fill:none;stroke:rgba(var(--ac),.85);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.mini .st{fill:#fff;filter:drop-shadow(0 0 3px rgba(var(--ac),1))}
+.meta{font-size:16px;color:var(--dim);font-style:italic}
+.quote{font-style:italic;font-size:22px;line-height:1.4;color:#fff;margin-bottom:12px}
+
+/* arched cards, as in the app's goal cards */
+.arches{display:flex;flex-wrap:wrap;gap:26px;justify-content:center}
+.arch{flex:0 1 356px;display:flex;flex-direction:column;border:1px solid rgba(var(--ac),.5);border-radius:50% 50% 22px 22px / 168px 168px 22px 22px;background:linear-gradient(180deg,rgba(var(--ac),.2),rgba(14,19,70,.86) 34%,rgba(8,12,50,.92));box-shadow:0 0 40px rgba(var(--ac),.08)}
+.dome{position:relative;height:172px;display:grid;place-items:center;padding-top:26px}
+.dome svg{width:78px;height:78px;fill:none;stroke:rgb(var(--ac));stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#fff;filter:drop-shadow(0 0 8px rgba(var(--ac),.7))}
+.dome .n{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-family:var(--fd);font-weight:700;font-size:20px;color:#fff;word-spacing:0}
+.ab{padding:14px 28px 28px;display:flex;flex-direction:column;flex:1}
+.ab p + p{margin-top:12px}
+.place{font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--ac));word-spacing:0;text-align:center}
+.arch h3{text-align:center;margin:2px 0 12px}
+.ab > p:not(.place):not(.src):not(.stub){font-size:18.5px}
+.src{font-size:15px;word-break:break-word}
+.arch .stub{margin-top:auto !important;padding-top:14px}
+.arch .src + .stub,.arch p + .stub{margin-top:18px !important}
+
+/* the way to the Are.na board: a constellation you can press */
+.arena{--ac:var(--teal);position:relative;display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:16px 30px;margin-top:72px;padding:34px 40px;text-decoration:none;color:var(--soft);border:1px solid rgba(var(--teal),.55);border-radius:40px 8px 40px 8px;background:radial-gradient(520px 300px at 86% 28%,rgba(var(--teal),.22),transparent 70%),linear-gradient(170deg,rgba(var(--teal),.1),rgba(12,17,62,.86) 46%);box-shadow:0 0 50px rgba(var(--teal),.1);transition:border-color .4s,box-shadow .4s,transform .4s}
+.arena:hover{color:var(--soft);border-color:rgba(var(--teal),1);box-shadow:0 0 70px rgba(var(--teal),.24)}
+.js .arena.rv.in:hover{transform:translateY(-3px)}
+.arena:focus-visible{outline:2px solid #fff;outline-offset:6px;border-radius:40px 8px 40px 8px}
+.atext{display:flex;flex-direction:column;gap:8px}
+.atext strong{font-family:var(--fd);font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.12;color:var(--ink);word-spacing:0}
+.asub{font-size:19px;color:#DCE0F6}
+.aright{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.acon{width:100%;height:auto;overflow:visible}
+.acon .th{fill:none;stroke:rgba(var(--teal),.4);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.acon .lit{stroke:#fff;stroke-width:2;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 5px rgba(var(--teal),1));transition:stroke-dashoffset 1.6s cubic-bezier(.3,.6,.2,1) .35s}
+.arena.in .lit,html:not(.js) .arena .lit{stroke-dashoffset:0}
+.acon .st{fill:#fff;transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 4px rgba(var(--teal),1));animation:glint 4.2s ease-in-out infinite}
+.acon .c1{animation-delay:-1.1s}
+.acon .c2{animation-delay:-2.6s}
+.acon .big{fill:#fff;transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 0 8px rgba(var(--teal),1)) drop-shadow(0 0 22px rgba(var(--teal),.7));transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}
+.arena:hover .big,.arena:focus-visible .big{transform:scale(1.16) rotate(8deg);filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 34px rgba(var(--teal),1))}
+.arena .go{margin-top:-8px}
+.arena .go .ar{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.arena:hover .go .ar{transform:translateX(4px)}
+/* Are.na prints */
+.pins{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.pin .slot,.pin img{aspect-ratio:4/3;width:100%;object-fit:cover;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.pin:nth-child(odd) .slot,.pin:nth-child(odd) img{transform:rotate(-1.4deg)}
+.pin:nth-child(even) .slot,.pin:nth-child(even) img{transform:rotate(1.2deg)}
+.slot{border:2px dashed rgba(var(--gold),.55);display:grid;place-items:center;color:#F7E6B4;font-size:15px;text-align:center;padding:12px;background:rgba(var(--gold),.05)}
+figcaption{font-size:16px;color:var(--dim);margin-top:12px}
+figcaption b{display:block;font-size:13px;letter-spacing:.18em;text-transform:uppercase;word-spacing:0}
+
+/* ---------- ideas ---------- */
+.sketches{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+.sketch{position:relative;flex:1 1 calc(50% - 11px);padding:28px 30px;border:1px solid var(--line);border-radius:30px 6px 30px 6px;background:linear-gradient(170deg,rgba(var(--rose),.1),rgba(14,19,70,.8) 40%)}
+.sketch.chosen{flex-basis:100%;padding:52px 38px 34px;border-color:rgba(var(--gold),.9);background:linear-gradient(170deg,rgba(var(--gold),.13),rgba(14,19,70,.84) 46%);box-shadow:0 0 54px rgba(var(--gold),.16)}
+.sketch.chosen{display:grid;grid-template-columns:1.08fr 1fr;gap:6px 38px;align-items:center}
+.sketch.chosen .sk{margin:0}
+.sketch.chosen .why{grid-column:1 / -1}
+.sk{margin:0 0 20px}
+.hand{background:#F5F1E6;border-radius:14px;padding:12px;display:grid;place-items:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.hand img{width:auto;max-width:100%;max-height:400px;border-radius:6px}
+.sketch.chosen .hand img{max-height:520px}
+.sketch.chosen .sn{color:rgb(var(--gold))}
+.sketch.chosen h3{font-size:30px}
+.sketch.chosen .stx > p:not(.sn):not(.from){font-size:20.5px;color:#E8EAFB}
+.badge{position:absolute;right:30px;top:22px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;letter-spacing:.2em;text-transform:uppercase;word-spacing:0;color:rgb(var(--gold))}
+.badge .s4{width:16px;height:16px;filter:drop-shadow(0 0 6px rgba(var(--gold),.9))}
+.from{font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;word-spacing:0;color:var(--dim);margin:4px 0 12px}
+.why{margin-top:20px;padding-top:16px;border-top:1px dashed rgba(var(--gold),.6)}
+.why b{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--gold));word-spacing:0;margin-bottom:2px}
+.sn{font-family:var(--fd);font-weight:700;font-size:26px;line-height:1;color:rgb(var(--ac));word-spacing:0;margin-bottom:8px}
+.sketch .sn{color:rgb(var(--rose))}
+.sketch .ph{color:#F7E6B4;font-style:italic}
+
+/* ---------- process: a thread with a star at each turn ---------- */
+.tl{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:34px 92px;align-items:start;padding-bottom:20px}
+.tl::before{content:'';position:absolute;left:50%;top:10px;bottom:10px;width:1px;background:linear-gradient(rgba(var(--lime),.9),rgba(var(--peri),.9))}
+.tl li{position:relative;--ac:var(--lime)}
+.tl li:nth-child(even){margin-top:96px;--ac:var(--peri)}
+.tl li:nth-child(3){grid-column:1 / -1;width:calc(50% - 46px);margin:-40px auto 0 0}
+.tl li:last-child:nth-child(odd){margin-top:-60px}
+.tl .node{position:absolute;top:26px;right:-59px;width:26px;height:26px;fill:#fff;filter:drop-shadow(0 0 6px rgba(var(--ac),1)) drop-shadow(0 0 14px rgba(var(--ac),.6))}
+.tl li:nth-child(even) .node{right:auto;left:-59px}
+.prompt{margin-top:12px;padding:14px 18px;border-left:2px solid rgb(var(--ac));background:rgba(var(--ac),.1);border-radius:0 14px 14px 0;font-style:italic;color:#F0F1FC;font-size:19px}
+.prompt p + p{margin-top:10px}
+.prompt p b{font-style:normal;color:#fff}
+.chg{margin-top:14px}
+.prompt span,.chg b{display:block;font-style:normal;font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--ac));word-spacing:0;margin-bottom:4px}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.shots img{border-radius:26px 6px 26px 6px;border:1px solid var(--line);box-shadow:0 22px 60px rgba(0,0,0,.55)}
+.shots figure:nth-child(even) img{border-radius:6px 26px 6px 26px}
+
+/* ---------- the app ---------- */
+.screen{padding:10px;border-radius:34px 8px 34px 8px;border:1px solid rgba(var(--peri),.55);background:linear-gradient(160deg,rgba(var(--peri),.3),rgba(10,15,60,.7));box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 80px rgba(var(--peri),.2)}
+.screen video{width:100%;aspect-ratio:1280/610;border-radius:26px 4px 26px 4px;background:#02041A;object-fit:cover}
+.ident{display:grid;grid-template-columns:1.4fr .6fr;gap:24px}
+.wmbox{display:grid;place-items:center;padding:34px;border:1px solid var(--line);border-radius:30px 6px 30px 6px;background:radial-gradient(circle at 50% 40%,#1B2278,#070A2C 76%)}
+.phone{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px;align-content:center;padding:26px 22px;border:1px solid var(--line);border-radius:38px;background:linear-gradient(200deg,#262E86,#0B103F 70%)}
+.phone i{aspect-ratio:1;border-radius:24%;background:rgba(255,255,255,.09)}
+.phone span{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.phone span img{width:100%;border-radius:24%;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.phone em{font-style:normal;font-size:11px;color:#fff;word-spacing:0;font-family:system-ui,sans-serif}
+.idtext{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.explore{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.explore img{width:100%;border-radius:24%;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.explore .final img{box-shadow:0 0 0 2px var(--night),0 0 0 4px rgb(var(--gold)),0 0 40px rgba(var(--gold),.35)}
+.explore .final b{color:rgb(var(--gold))}
+.whyicon{margin-top:30px;padding:18px 24px;border-left:2px solid rgb(var(--gold));background:rgba(var(--gold),.07);border-radius:0 16px 16px 0;font-size:22px;color:#F0F1FC;max-width:860px}
+.whyicon b{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--gold));word-spacing:0;margin-bottom:4px}
+
+/* the user flow: nine screens strung on a thread */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:44px 30px;counter-reset:f}
+.flow li{position:relative}
+.flow figure img{width:100%;border-radius:22px 5px 22px 5px;border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.flow li:nth-child(even) figure img{border-radius:5px 22px 5px 22px}
+.flow .fn{position:relative;display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-family:var(--fd);font-weight:700;font-size:22px;color:#fff;word-spacing:0}
+.flow .fn .s4{width:18px;height:18px;filter:drop-shadow(0 0 6px rgba(var(--peri),1))}
+.flow .fn::after{content:'';flex:1;height:1px;margin-left:6px;background:linear-gradient(90deg,rgba(var(--peri),.8),rgba(var(--peri),0))}
+.flow h3{font-size:22px;margin-bottom:4px}
+.fh{margin:46px 0 22px;font-family:var(--fb);font-size:24px;line-height:1.25;color:var(--ink);font-weight:700}
+.fh:first-of-type{margin-top:8px}
+.fh span{display:block;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--peri));word-spacing:0;margin-bottom:2px}
+.flow li > p:last-child{font-size:18px;color:#D5D9F3}
+/* ---------- reflection ---------- */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:56px}
+.two h3{font-family:var(--fd);word-spacing:0;margin-bottom:10px}
+.two p + p{margin-top:14px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(var(--peri),.6);border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;word-spacing:0}
+.links a:hover{background:rgba(var(--peri),.18)}
+footer{padding:70px 0 80px;text-align:center;background:linear-gradient(180deg,transparent,rgba(40,40,150,.3))}
+footer img{width:min(420px,80%);margin:0 auto;opacity:.5}
+footer .motto{margin-top:4px}
+.fine{margin-top:22px;font-size:15px;color:var(--dim)}
+
+/* press a picture to see it larger */
+.zoomable{cursor:zoom-in;transition:filter .25s,transform .25s}
+.zoomable:hover{filter:brightness(1.12)}
+.zoomable:focus-visible{outline:2px solid #fff;outline-offset:4px}
+dialog.zoom{border:0;padding:0;background:transparent;color:var(--soft);width:min(1240px,94vw);max-width:none;max-height:94vh;overflow:visible}
+dialog.zoom::backdrop{background:rgba(2,3,16,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+dialog.zoom img{width:auto;max-width:100%;max-height:calc(94vh - 110px);margin:0 auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 90px rgba(0,0,0,.7);background:#F5F1E6}
+.zc{margin-top:14px;text-align:center;font-size:19px;color:#E6E8FA}
+.zc b{display:block;font-size:22px}
+.zx{position:absolute;right:-6px;top:-52px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(190,196,255,.6);background:rgba(12,17,62,.9);color:#fff;cursor:pointer;display:grid;place-items:center}
+.zx:hover{background:#1B2278}
+.zx:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.zx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+/* things arrive as you reach them */
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+
+@media (max-width:1000px){
+.bar nav{display:none}
+.asked ol{grid-template-columns:1fr 1fr}
+.idtext{grid-template-columns:1fr}
+.explore{grid-template-columns:repeat(2,1fr)}
+.flow{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:820px){
+body{font-size:18px}
+.hero{min-height:0;padding-bottom:84px}
+.who{font-size:12px;letter-spacing:.14em}
+.who i{margin:0 1px}
+.hero-grid{grid-template-columns:1fr}
+.hero h1{margin-left:-12px}
+.hero-art{width:min(440px,100%);margin:-10px auto -30px}
+.duo{grid-template-columns:1fr;grid-template-rows:auto 48px auto}
+.join::before{left:50%;right:auto;top:0;bottom:0;width:1px;height:auto;background:linear-gradient(rgba(var(--teal),.8),rgba(var(--peri),.8))}
+.asked ol,.people,.pins,.three,.two,.shots,.ident{grid-template-columns:1fr}
+.sketch{flex-basis:100%;padding:24px 22px}
+.flow{grid-template-columns:1fr;gap:34px}
+.arena{grid-template-columns:1fr;padding:28px 24px;margin-top:56px}
+.aright{align-items:stretch}
+.arena .go{margin-top:6px;white-space:nowrap;font-size:14px;letter-spacing:.12em;padding:0 20px}
+.sketch.chosen{display:block;padding:26px 22px}
+.sketch.chosen .sk{margin:0 0 20px}
+.badge{position:static;margin-bottom:12px}
+.person:nth-child(even){margin-top:0;margin-bottom:0}
+.people{padding-bottom:0}
+.pins{gap:34px}
+.tl{grid-template-columns:1fr;gap:26px}
+.tl::before{left:13px}
+.tl li,.tl li:nth-child(even),.tl li:last-child:nth-child(odd),.tl li:nth-child(3){margin:0 0 0 46px;width:auto}
+.tl .node,.tl li:nth-child(even) .node{left:-46px;right:auto}
+.phone{max-width:320px;margin:0 auto}
+.explore{grid-template-columns:repeat(2,1fr)}
+.slab{padding:24px 22px}
+.duo .slab{padding:28px 24px}
+.subh{margin-top:56px}
+.go{padding:0 26px}
+}
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+.js .rv{opacity:1;transform:none;transition:none}
+.tw,.join .s4,.down svg,.hero-art .dial,.acon .st{animation:none}
+.acon .lit{transition:none}
+.acon .big,.arena{transition:none}
+}
+
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<a class="skip" href="#question">Skip to the project</a>
+<header class="bar">
+<div class="wrap">
+<a class="name" href="#top"><img src="assets/icon-256.png" alt="" width="34" height="34">Lodestar</a>
+<nav aria-label="Sections"><a href="#question">Question</a><a href="#research">Research</a><a href="#ideas">Ideas</a><a href="#process">Process</a><a href="#app">The app</a><a href="#reflection">Reflection</a></nav>
+<a class="go sm" href="app/">Live demo</a>
+</div>
+<div class="prog" aria-hidden="true"><i></i><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg></div>
+</header>
+
+<nav class="rail" aria-label="Sections, as a constellation"><svg viewBox="0 0 60 368" aria-hidden="true"><path d="M22 16 L40 72 L16 128 L42 184 L20 240 L38 296 L24 352"/></svg><a href="#top" data-sec="top" style="left:22px;top:16px"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Lodestar</span></a><a href="#question" data-sec="question" style="left:40px;top:72px"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>The question</span></a><a href="#research" data-sec="research" style="left:16px;top:128px"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Research</span></a><a href="#ideas" data-sec="ideas" style="left:42px;top:184px"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Ideas</span></a><a href="#process" data-sec="process" style="left:20px;top:240px"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Process</span></a><a href="#app" data-sec="app" style="left:38px;top:296px"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>The app</span></a><a href="#reflection" data-sec="reflection" style="left:24px;top:352px"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Reflection</span></a></nav>
+<main>
+<section class="hero" id="top">
+<div class="wrap hero-grid">
+<div class="hero-copy">
+<p class="who">Justin Soungpanya <i>·</i> DES 112 <i>·</i> UC Davis <i>·</i> Fall 2026</p>
+<h1><img class="wm" src="assets/wordmark-plain.svg" alt="Lodestar" width="700" height="190"></h1>
+<p class="motto">If not now, when?</p>
+<p class="pitch">Lodestar turns your goals into constellations and shows you where your time really goes.</p>
+<div class="cta"><a class="go" href="app/"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg> Open the live demo</a><a class="go ghost" href="https://github.com/des112-f26/des112-lodestar">GitHub repo</a></div>
+<p class="today"><b id="pct">Some</b> of today is still yours.</p>
+</div>
+<div class="hero-art">
+<img class="dial" src="assets/dial.jpg" alt="The sundial at the centre of Lodestar: a ring of Roman numerals around turning rings, glowing against a night sky." width="1100" height="1100">
+<img class="ic" src="assets/icon-256.png" alt="Lodestar app icon: a clock face with one big star at its centre." width="128" height="128">
+<span class="tw t1"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg></span><span class="tw t2"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg></span><span class="tw t3"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg></span>
+</div>
+</div>
+<a class="down" href="#question">Start with the question<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+</section>
+
+<section id="question">
+<div class="wrap">
+<header class="sh rv"><p class="eyebrow"><span class="no">01</span><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>The question</span></p><h2>How do people understand time, and what do they do with it?</h2><p class="lead">Every culture has its own way of reading time: by the sun, by the stars, by the seasons coming round again.</p></header>
+<div class="duo">
+<div class="slab chronos rv">
+<p class="tag">Chronos</p>
+<p class="big clock" id="clock" aria-hidden="true">00:00:00</p>
+<h3>Time you count</h3>
+<p>Seconds, minutes, hours. Everyone I interviewed reads this off a phone, a watch or a planner, and still feels it slip away.</p>
+</div>
+<div class="join" aria-hidden="true"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg></div>
+<div class="slab kairos rv">
+<p class="tag">Kairos</p>
+<p class="big when">If not now, when?</p>
+<h3>The right moment</h3>
+<p>The Greeks kept a second word for the moment worth acting in. Most time apps only handle the first kind. Lodestar tries to hold both.</p>
+</div>
+</div>
+<div class="who-for rv">
+<p class="eyebrow sm">Who it is for</p>
+<p class="lead">Students and people early in their careers who have real goals, plan their time in good faith, and then lose track of it. Everyone I interviewed was in that group.</p>
+</div>
+</div>
+</section>
+
+<section id="research"><div class="wrap"><header class="sh rv"><p class="eyebrow"><span class="no">02</span><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Research</span></p><h2>Six conversations about time</h2><p class="lead">I interviewed six people from Chinese, Vietnamese and Laotian backgrounds. Each card ends with the part of the app their answers shaped.</p></header>
+<div class="asked rv"><p class="eyebrow sm">What I asked</p><ol><li><span>1</span>How do you see time in your own life?</li><li><span>2</span>How do you keep track of time during the day?</li><li><span>3</span>When was the last time you lost track of time? What were you doing?</li><li><span>4</span>What would make it easier to manage your time?</li><li><span>5</span>How has your culture shaped the way you think about time?</li><li><span>6</span>Did your family help shape how you handle time?</li></ol></div>
+<div class="people"><article class="slab person c-teal rv"><div class="ph"><svg class="mini" viewBox="0 0 120 56" aria-hidden="true"><path class="th" d="M10.0 11.4 L41.3 37.8 L72.7 33.2 L104.0 14.0"/><path class="st" d="M10 6.2Q10.8 10.5 15.2 11.4Q10.8 12.2 10 16.6Q9.2 12.2 4.8 11.4Q9.2 10.5 10 6.2Z"/><path class="st" d="M41.3 32.6Q42.2 37 46.5 37.8Q42.2 38.6 41.3 43Q40.5 38.6 36.1 37.8Q40.5 37 41.3 32.6Z"/><path class="st" d="M72.7 28Q73.5 32.4 77.9 33.2Q73.5 34 72.7 38.4Q71.8 34 67.5 33.2Q71.8 32.4 72.7 28Z"/><path class="st" d="M104 4.5Q105.5 12.5 113.5 14Q105.5 15.5 104 23.5Q102.5 15.5 94.5 14Q102.5 12.5 104 4.5Z"/></svg><div><h3>Kirsten Nalangan</h3><p class="meta">UC Davis student · Chinese/Cantonese</p></div></div><p>She does not watch the clock during the day. She works from a list of things to do. Growing up with Chinese values meant always being expected to be busy, and forgetting things felt like it had a consequence, so she learned to notice how long a task takes.</p><p class="stub"><b>In the app</b>Goals are broken into steps, not hours on a calendar, and each step keeps its own record of time.</p></article><article class="slab person c-rose rv"><div class="ph"><svg class="mini" viewBox="0 0 120 56" aria-hidden="true"><path class="th" d="M10.0 31.2 L33.5 31.7 L57.0 13.6 L80.5 22.2 L104.0 29.5"/><path class="st" d="M10 26Q10.8 30.4 15.2 31.2Q10.8 32.1 10 36.4Q9.2 32.1 4.8 31.2Q9.2 30.4 10 26Z"/><path class="st" d="M33.5 26.5Q34.3 30.9 38.7 31.7Q34.3 32.6 33.5 36.9Q32.7 32.6 28.3 31.7Q32.7 30.9 33.5 26.5Z"/><path class="st" d="M57 8.4Q57.8 12.8 62.2 13.6Q57.8 14.5 57 18.8Q56.2 14.5 51.8 13.6Q56.2 12.8 57 8.4Z"/><path class="st" d="M80.5 17Q81.3 21.4 85.7 22.2Q81.3 23.1 80.5 27.4Q79.7 23.1 75.3 22.2Q79.7 21.4 80.5 17Z"/><path class="st" d="M104 20Q105.5 27.9 113.5 29.5Q105.5 31 104 39Q102.5 31 94.5 29.5Q102.5 27.9 104 20Z"/></svg><div><h3>Quan Nguyen</h3><p class="meta">UC Santa Barbara graduate · Vietnamese</p></div></div><p>He planned to leave at 11:30 and left at 12:30, because the work with his team was going well. He wants something flexible that moves with him in real time, and says he needs to be more selfish with his own time.</p><p class="stub"><b>In the app</b>Every session compares the time you planned with the time you spent, without scolding you for the gap.</p></article><article class="slab person c-lime rv"><div class="ph"><svg class="mini" viewBox="0 0 120 56" aria-hidden="true"><path class="th" d="M10.0 40.9 L41.3 19.8 L72.7 28.4 L104.0 40.0"/><path class="st" d="M10 35.7Q10.8 40.1 15.2 40.9Q10.8 41.7 10 46.1Q9.2 41.7 4.8 40.9Q9.2 40.1 10 35.7Z"/><path class="st" d="M41.3 14.6Q42.2 19 46.5 19.8Q42.2 20.6 41.3 25Q40.5 20.6 36.1 19.8Q40.5 19 41.3 14.6Z"/><path class="st" d="M72.7 23.2Q73.5 27.6 77.9 28.4Q73.5 29.3 72.7 33.6Q71.8 29.3 67.5 28.4Q71.8 27.6 72.7 23.2Z"/><path class="st" d="M104 30.5Q105.5 38.5 113.5 40Q105.5 41.5 104 49.5Q102.5 41.5 94.5 40Q102.5 38.5 104 30.5Z"/></svg><div><h3>Nathan Thongpasith</h3><p class="meta">UC Riverside graduate · Laotian</p></div></div><p>He tells the time from a clock and from the sun coming through his window. He only loses track when something takes all his attention. He wants reminders that are not obnoxious.</p><p class="stub"><b>In the app</b>The sundial sits at the centre of the sky, and the session bar stays quiet at the bottom of the screen.</p></article><article class="slab person c-peri rv"><div class="ph"><svg class="mini" viewBox="0 0 120 56" aria-hidden="true"><path class="th" d="M10.0 22.3 L33.5 26.2 L57.0 41.7 L80.5 22.0 L104.0 14.0"/><path class="st" d="M10 17.1Q10.8 21.5 15.2 22.3Q10.8 23.1 10 27.5Q9.2 23.1 4.8 22.3Q9.2 21.5 10 17.1Z"/><path class="st" d="M33.5 21Q34.3 25.4 38.7 26.2Q34.3 27 33.5 31.4Q32.7 27 28.3 26.2Q32.7 25.4 33.5 21Z"/><path class="st" d="M57 36.5Q57.8 40.8 62.2 41.7Q57.8 42.5 57 46.9Q56.2 42.5 51.8 41.7Q56.2 40.8 57 36.5Z"/><path class="st" d="M80.5 16.8Q81.3 21.2 85.7 22Q81.3 22.8 80.5 27.2Q79.7 22.8 75.3 22Q79.7 21.2 80.5 16.8Z"/><path class="st" d="M104 4.5Q105.5 12.5 113.5 14Q105.5 15.5 104 23.5Q102.5 15.5 94.5 14Q102.5 12.5 104 4.5Z"/></svg><div><h3>Jonathan Ung</h3><p class="meta">San José State undergraduate · Chinese/Cantonese</p></div></div><p class="quote">“I’m always torn between American style rush to the future, and Chinese/Buddhist style ‘time is not all about you’.”</p><p>Time is valuable to him, but something you should learn to spend when you can.</p><p class="stub"><b>In the app</b>The opening line “…of today is still yours”, and the tagline “If not now, when?”</p></article><article class="slab person c-teal rv"><div class="ph"><svg class="mini" viewBox="0 0 120 56" aria-hidden="true"><path class="th" d="M10.0 16.9 L41.3 36.3 L72.7 30.2 L104.0 14.0"/><path class="st" d="M10 11.7Q10.8 16 15.2 16.9Q10.8 17.7 10 22.1Q9.2 17.7 4.8 16.9Q9.2 16 10 11.7Z"/><path class="st" d="M41.3 31.1Q42.2 35.5 46.5 36.3Q42.2 37.2 41.3 41.5Q40.5 37.2 36.1 36.3Q40.5 35.5 41.3 31.1Z"/><path class="st" d="M72.7 25Q73.5 29.4 77.9 30.2Q73.5 31.1 72.7 35.4Q71.8 31.1 67.5 30.2Q71.8 29.4 72.7 25Z"/><path class="st" d="M104 4.5Q105.5 12.5 113.5 14Q105.5 15.5 104 23.5Q102.5 15.5 94.5 14Q102.5 12.5 104 4.5Z"/></svg><div><h3>Anthony Nguyen</h3><p class="meta">UC Santa Barbara graduate · Vietnamese</p></div></div><p>Time goes fastest when he is with friends. He wants time to be always visible but never a nuisance. His girlfriend taught him to schedule tasks, and it improved his life.</p><p class="stub"><b>In the app</b>While you work, the timer is always in view, small and calm.</p></article><article class="slab person c-rose rv"><div class="ph"><svg class="mini" viewBox="0 0 120 56" aria-hidden="true"><path class="th" d="M10.0 36.2 L33.5 37.4 L57.0 10.0 L80.5 37.0 L104.0 26.1"/><path class="st" d="M10 31Q10.8 35.4 15.2 36.2Q10.8 37 10 41.4Q9.2 37 4.8 36.2Q9.2 35.4 10 31Z"/><path class="st" d="M33.5 32.2Q34.3 36.5 38.7 37.4Q34.3 38.2 33.5 42.6Q32.7 38.2 28.3 37.4Q32.7 36.5 33.5 32.2Z"/><path class="st" d="M57 4.8Q57.8 9.2 62.2 10Q57.8 10.8 57 15.2Q56.2 10.8 51.8 10Q56.2 9.2 57 4.8Z"/><path class="st" d="M80.5 31.8Q81.3 36.1 85.7 37Q81.3 37.8 80.5 42.2Q79.7 37.8 75.3 37Q79.7 36.1 80.5 31.8Z"/><path class="st" d="M104 16.6Q105.5 24.6 113.5 26.1Q105.5 27.7 104 35.6Q102.5 27.7 94.5 26.1Q102.5 24.6 104 16.6Z"/></svg><div><h3>Connor Kuang</h3><p class="meta">Semi-pro table tennis player · Chinese/Cantonese</p></div></div><p>He writes his plans in a planner and checks his watch. Games pull him in so far that he is sometimes late to practice.</p><p class="stub"><b>In the app</b>A session is something you start on purpose, with an end you chose beforehand.</p></article></div>
+<div class="subh rv"><h3>Five examples of cultural time</h3><p>What I found when I looked at how other cultures tell, mark and use time.</p></div>
+<div class="arches"><article class="arch c-lime rv"><div class="dome"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8c5 6 7 13 7 20v10H25V28c0-7 2-14 7-20z"/><path d="M25 34l-7 8h7M39 34l7 8h-7M28 42l4 10 4-10"/><path d="M12 14v6M52 20v6M10 30v6M54 34v6"/></svg><span class="n">1</span></div><div class="ab"><p class="place">Laos</p><h3>Festivals mark the year</h3><p>In Lao culture, seasonal festivals are a way to indicate passing time. They launch bamboo rockets to ask the sky to rain, farmers plant rice at a certain time, and another festival celebrates that the rain has helped the crops grow.</p><p class="stub"><b>In the app</b>Progress is something you can see growing, not a number.</p></div></article><article class="arch c-rose rv"><div class="dome"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50 32a18 18 0 0 1-31 12.5M14 32a18 18 0 0 1 31-12.5"/><path d="M45 12v8h-8M19 52v-8h8"/><circle cx="32" cy="32" r="6"/><path d="M32 26a6 6 0 0 0 0 12z" fill="currentColor"/></svg><span class="n">2</span></div><div class="ab"><p class="place">China</p><h3>Time as a cycle</h3><p>One thing they think about is the patterns that repeat, like day turning into night and the seasons returning each year. These patterns are compared to human life, describing birth and death as parts of a cycle that continues across generations.</p><p class="src"><a href="https://www.slideshare.net/slideshow/how-do-chinese-people-think-of-time/64131340">How do Chinese people think of time</a></p><p class="stub"><b>In the app</b>The sky turns with the day, and finished goals stay in it.</p></div></article><article class="arch c-peri rv"><div class="dome"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 10h20M14 54h20M17 10c0 12 14 14 14 22S17 42 17 54M31 10c0 12-14 14-14 22s14 10 14 22"/><path d="M47 11Q48.8 20.2 58 22Q48.8 23.8 47 33Q45.2 23.8 36 22Q45.2 20.2 47 11Z" fill="currentColor" stroke="none"/></svg><span class="n">3</span></div><div class="ab"><p class="place">Greece</p><h3>Chronos and kairos</h3><p>The ancient Greeks had two separate words for time. Chronos refers to clock time measured in seconds, minutes, hours and years. Kairos is very different: it measures moments, such as the perfect opportunity, the “perfect moment”.</p><p class="src"><a href="https://thewhippet.org/kairos/">The Whippet: Chronos vs Kairos</a></p><p class="stub"><b>In the app</b>The timer is chronos. “If not now, when?” is kairos.</p></div></article><article class="arch c-gold rv"><div class="dome"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 46h48M12 46a20 20 0 0 1 40 0"/><path d="M32 46V22l13 24"/><path d="M32 46l-15 7"/><circle cx="50" cy="13" r="4"/><path d="M50 4v2M50 20v2M41 13h2M57 13h2"/></svg><span class="n">4</span></div><div class="ab"><p class="place">Egypt and Greece</p><h3>Time from the sun</h3><p>Using the position of the sun, ancient civilizations were able to measure the time. The sundial tracked time through the sun and its shadow.</p><p class="src"><a href="https://www.davidharber.com/sundial-history">David Harber: sundial history</a></p><p class="stub"><b>In the app</b>The sundial you open the app to, which you can turn by hand.</p></div></article><article class="arch c-teal rv"><div class="dome"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="23"/><path d="M32 5v6M32 53v6M5 32h6M53 32h6M13 13l4 4M47 47l4 4M51 13l-4 4M17 47l-4 4"/><path d="M32 19Q34 30 45 32Q34 34 32 45Q30 34 19 32Q30 30 32 19Z" fill="currentColor" stroke="none"/></svg><span class="n">5</span></div><div class="ab"><p class="place">Polynesia</p><h3>Steering by the stars</h3><p>Polynesians were exposed to the pattern of the stars when they were younger, which led them to navigate their boats using the sky. They used the constellations and stars to guide them through the ocean. Depending on the time of year, different stars would be visible and they would rise and set in different places, which further affected their navigation.</p><p class="src"><a href="https://nightskytourist.com/ancient-wayfinding/">Night Sky Tourist: ancient wayfinding</a></p><p class="stub"><b>In the app</b>Each goal is a constellation, and the goal itself is the star you steer by: the lodestar.</p></div></article></div>
+<a class="arena rv" href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/cultural-time"><span class="atext"><span class="tag">Are.na</span><strong>The images behind the research</strong><span class="asub">Everything I collected on cultural time lives on my Are.na board. Follow the stars to see it.</span></span><span class="aright"><svg class="acon" viewBox="0 0 560 200" aria-hidden="true"><path class="th" d="M22 164 L112 120 L198 146 L288 86 L374 114 L458 62"/><path class="th lit" pathLength="100" d="M22 164 L112 120 L198 146 L288 86 L374 114 L458 62"/><path class="st" style="animation-delay:-0.0s" d="M22 156Q23.3 162.7 30 164Q23.3 165.3 22 172Q20.7 165.3 14 164Q20.7 162.7 22 156Z"/><path class="st" style="animation-delay:-0.7s" d="M112 112Q113.3 118.7 120 120Q113.3 121.3 112 128Q110.7 121.3 104 120Q110.7 118.7 112 112Z"/><path class="st" style="animation-delay:-1.4s" d="M198 138Q199.3 144.7 206 146Q199.3 147.3 198 154Q196.7 147.3 190 146Q196.7 144.7 198 138Z"/><path class="st" style="animation-delay:-2.1s" d="M288 78Q289.3 84.7 296 86Q289.3 87.3 288 94Q286.7 87.3 280 86Q286.7 84.7 288 78Z"/><path class="st" style="animation-delay:-2.8s" d="M374 106Q375.3 112.7 382 114Q375.3 115.3 374 122Q372.7 115.3 366 114Q372.7 112.7 374 106Z"/><path class="big" d="M458 16Q464.5 55.5 504 62Q464.5 68.5 458 108Q451.5 68.5 412 62Q451.5 55.5 458 16Z"/><path class="st c1" d="M520 17Q521.4 24.6 529 26Q521.4 27.4 520 35Q518.6 27.4 511 26Q518.6 24.6 520 17Z"/><path class="st c2" d="M528 106Q529 111 534 112Q529 113 528 118Q527 113 522 112Q527 111 528 106Z"/></svg><span class="go">Open my Are.na board<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a></div></section>
+<section id="ideas"><div class="wrap"><header class="sh rv"><p class="eyebrow"><span class="no">03</span><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Ideas</span></p><h2>Five sketches, one chosen</h2><p class="lead">Five ways the research could become an interface, drawn by hand.</p></header>
+<div class="sketches"><article class="sketch chosen rv"><p class="badge"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg> Chosen</p><figure class="sk hand"><img src="assets/sketches/sketch-4.jpg" alt="Hand-drawn sketch of the chosen idea: a spinning clock, a line of stars labelled celestial goals rising to one circled star, a goals panel with a Log button, and a timer bar." width="1060" height="1392" loading="lazy"></figure><div class="stx"><p class="sn">04</p><h3>Celestial goals</h3><p class="from">Polynesia · steering by stars</p><p>My goal was to create a product that can show progress. From my interviews there was an issue with not being able to realize how much time is spent on something, like when Quan planned to leave at 11:30 and stayed until 12:30. This led me to sketch a product that keeps track of your goals, with a spinning clock, a list of goals and a timer. I wanted to reference reaching for the stars, so each goal is a star and the constellation is the stepping stones that get you there.</p></div><p class="why"><b>Why this one</b>I chose this sketch because I feel like users are more open to using apps or products that have a familiar feeling. Many people use a goal tracking app, and while that is one of its features, I also wanted to implement the point of tracking how time was spent during their activity.</p></article><article class="sketch rv"><figure class="sk hand"><img src="assets/sketches/sketch-1.jpg" alt="Hand-drawn sketch titled Habit ring: a ring with habits such as sleep, workout, cook and finish homework placed around it, a beam marking the current time, and a moon and a sun inside." width="1005" height="1077" loading="lazy"></figure><p class="sn">01</p><h3>Habit ring</h3><p class="from">Cycles that return</p><p>The habit ring is the idea of how time is a cycle and on repeat. It starts from when you get up and goes to when you go to sleep. It keeps going, and throughout the circle are your habits that are recorded to show how your daily and nightly routine is. A beam of light will travel around and hover over those habits, and if habits are missed it’s okay because the ring will come again the next day.</p></article><article class="sketch rv"><figure class="sk hand"><img src="assets/sketches/sketch-2.jpg" alt="Hand-drawn sketch titled Moon clock: eight phases of the moon arranged in a circle around a centre moon, like the numbers on a clock, with the time 9:35 pm written below." width="925" height="1396" loading="lazy"></figure><p class="sn">02</p><h3>Moon clock</h3><p class="from">Moon phases</p><p>The moon clock is the idea of telling time by the moon phases rather than a traditional clock. It could use multiple moon phases, or just one moon that changes with the phase, to tell time. Users are able to learn about what occurs spiritually during the moon phases and learn more about what they indicate. As a plus, users can look into the sky to get a sense of what time it is.</p></article><article class="sketch rv"><figure class="sk hand"><img src="assets/sketches/sketch-3.jpg" alt="Hand-drawn sketch of a rocket rising through rain from a flag marked Start toward flags marked Goal 1 and Goal 2." width="1058" height="1299" loading="lazy"></figure><p class="sn">03</p><h3>Rocket goals</h3><p class="from">Laos · rocket festival</p><p>This sketch came from the rocket festival in Laos, where rockets are launched to ask the sky for rain. The rocket starts at the bottom and each goal is a flag it passes on the way up. The more time I put into a goal, the higher the rocket goes. When you are close to achieving your goal it begins to sprinkle and then to rain, showing that the gods have given you rain for the crops, and when you achieve a goal the crops begin to grow.</p></article><article class="sketch rv"><figure class="sk hand"><img src="assets/sketches/sketch-5.jpg" alt="Hand-drawn sketch titled Two kinds of time: an hourglass between a chronos clock and a kairos clock, above two buttons, Tell time and Log the moment." width="1067" height="1319" loading="lazy"></figure><p class="sn">05</p><h3>Two kinds of time</h3><p class="from">Greece · chronos and kairos</p><p>This sketch came from the ancient Greeks, who had two words for time, chronos and kairos. The chronos clock on the left tells the regular time, and the kairos clock on the right is for the moments that matter. The clocks circle around the hourglass in the middle, which connects them, because both kinds of time run out. With the two options you can see what time it is as well as log the time something important happened, with a photo or message.</p></article></div></div></section>
+<section id="process"><div class="wrap"><header class="sh rv"><p class="eyebrow"><span class="no">04</span><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Process</span></p><h2>Designing by writing</h2><p class="lead">I built Lodestar by describing what I wanted, looking at what came back, and saying what was wrong with it.</p></header>
+<div class="subh rv" style="margin-top:0"><h3>Thirteen versions</h3><p>From a paper goal board to a sky of constellations.</p></div>
+<ol class="flow iters"><li class="rv"><figure><img src="assets/iter/01.jpg" alt="A hand-drawn style page with a stick figure holding a sign that says My big goal, above a session log." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>1</span></p><h3>A paper goal board</h3><p>One big goal drawn on paper, a log for sessions, and a plan for the next one. Guess the time first, then see how long it really took.</p></li><li class="rv"><figure><img src="assets/iter/02.jpg" alt="A paper page titled If not now, when? with a crayon My big goal card." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>2</span></p><h3>Drawn in crayon</h3><p>I wanted a nostalgic, kid-drawing feel. You type the goal and it is written out in crayon, with doodles around the page.</p></li><li class="rv"><figure><img src="assets/iter/03.jpg" alt="A cartoon mountain with a winding trail of checkpoints leading to a summit flag." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>3</span></p><h3>The climb</h3><p>The goal became a mountain, with checkpoints on the trail up to a flag at the summit.</p></li><li class="rv"><figure><img src="assets/iter/04.jpg" alt="The goal board on a dark blue page with chalk doodles of planets and rockets." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>4</span></p><h3>The board at night</h3><p>The same board after dark, with planets, rockets and stars doodled around it.</p></li><li class="rv"><figure><img src="assets/iter/05.jpg" alt="A cork board titled My big goals with four sticky notes, each a goal with its steps." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>5</span></p><h3>The goal wall</h3><p>A cork board of sticky notes, so I could keep several big goals in view at once.</p></li><li class="rv"><figure><img src="assets/iter/06.jpg" alt="A dark screen titled Mission control with four planets, one for each goal." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>6</span></p><h3>Launch</h3><p>Each goal became a planet to fly to, with a mission control screen.</p></li><li class="rv"><figure><img src="assets/iter/07.jpg" alt="A page of sticky-note goals with a weekly total of time worked." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>7</span></p><h3>One goal board app</h3><p>The wall and the planner joined into one app, with every goal and its time on one page.</p></li><li class="rv"><figure><img src="assets/iter/08.jpg" alt="A night sky with a golden clock in the middle and goals as small constellations around it." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>8</span></p><h3>The celestial clock</h3><p>A new direction: goals as constellations around a golden clock in a night sky.</p></li><li class="rv"><figure><img src="assets/iter/09.jpg" alt="A 3D clock face with an hourglass across it, surrounded by constellations." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>9</span></p><h3>A clock you can turn</h3><p>The clock became a 3D object, with an hourglass inside showing how much of today is left.</p></li><li class="rv"><figure><img src="assets/iter/10.jpg" alt="A purple sundial with rays of light, with constellations around it." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>10</span></p><h3>The sundial</h3><p>The clock turned into a sundial, with turning rings inside and rays of light around it.</p></li><li class="rv"><figure><img src="assets/iter/11.jpg" alt="The sundial sky with a How it works button and labels such as New goal and Start a session." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>11</span></p><h3>Easier to understand</h3><p>A How it works guide and plainer labels, so someone opening it for the first time knows what to do.</p></li><li class="rv"><figure><img src="assets/iter/12.jpg" alt="The sky with constellations glowing in green, pink, orange and blue around the sundial." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>12</span></p><h3>A colour for every goal</h3><p>Each constellation got its own colour and glow, and gold was kept for goals that are finished.</p></li><li class="rv"><figure><img src="assets/iter/13.jpg" alt="The current app: the Lodestar title, the sundial, and three coloured constellations." loading="lazy" width="1040" height="693"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>13</span></p><h3>Lodestar today</h3><p>A name, a Greek typeface, a sky for reached goals, and steps that grow in as new stars.</p></li></ol>
+<div class="subh rv"><h3>The two prompts behind it</h3></div>
+<ol class="tl"><li class="rv"><svg class="node" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><div class="slab"><p class="sn">01</p><h3>The first prompt: a goal board drawn like a kid would</h3><div class="prompt"><span>My prompt</span><p>Create an interface that shows me what the end goal is, when we are going to start to achieve this purpose. Users log how long they expect an activity to take and how long it actually takes, then use their average time to plan the next session.</p><p><b>What does it look like?</b> It’s a grid background with a stick figure writing the user’s goals down and drawing them out. Colour scheme we will worry about later.</p><p><b>How should it feel?</b> It should feel like when you were younger, drawing your goals out as a kid with a crayon and pencil. It should give a nostalgic vibe while also feeling organized.</p></div><p class="chg"><b>What came out</b>This gave me versions 1 to 7: the paper board, the crayon goal, the climb, the night board, the goal wall, Launch and the goal board app.</p></div></li><li class="rv"><svg class="node" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><div class="slab"><p class="sn">02</p><h3>The second prompt: a celestial clock</h3><div class="prompt"><span>My prompt</span><p>Create an interface that shows me what the end goal is, when we are going to start to achieve this purpose. Users log how long they expect an activity to take and how long it actually takes, then use their average time to plan the next session.</p><p><b>What does it look like?</b> The aesthetic right now is a clock that you can move up, down and side to side very smoothly, and that you can spin. The clock will show the current time. It should feel like a celestial clock or being, and when you zoom all the way in, that’s when you can start implementing your goals.</p><p><b>How should it feel?</b> It should feel like you are looking at the constellations, and each star or constellation is the goal you are trying to achieve.</p></div><p class="chg"><b>What came out</b>This gave me versions 8 to 13: the golden clock, the hourglass, the sundial and the coloured constellations that became Lodestar.</p></div></li><li class="rv"><svg class="node" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><div class="slab"><p class="sn">03</p><h3>Refining by saying what was wrong</h3><p>After the two main prompts I improved it with short notes on what I saw: finished goals got their own sky, a new step grows in as a star, the type changed to a Greek typeface, and it got the name Lodestar.</p></div></li></ol>
+</div></section>
+<section id="app"><div class="wrap">
+<header class="sh rv"><p class="eyebrow"><span class="no">05</span><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>The app</span></p><h2>One complete flow</h2><p class="lead">Add a goal, give it a step, run a session, and see the time you planned beside the time you spent.</p></header>
+<div class="screen rv"><video controls playsinline preload="metadata" poster="assets/demo-poster.jpg" src="assets/demo.mp4" aria-label="Screen recording of Lodestar: adding a goal, adding a step, running a session and finishing the goal"></video></div>
+<div class="cta mid rv"><a class="go" href="app/"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg> Open the live demo</a><a class="go ghost" href="https://github.com/des112-f26/des112-lodestar">GitHub repo</a></div>
+<div class="subh rv"><h3>User flows</h3><p>Everything you can do in Lodestar, step by step.</p></div>
+<h4 class="fh rv"><span>Flow 1</span>From opening the app to a logged session</h4>
+<ol class="flow"><li class="rv"><figure><img src="assets/flow/step-1.jpg" alt="The opening screen with the sundial and the Enter your sky button." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>1</span></p><h3>Open Lodestar</h3><p>The sundial shows how much of today is still yours. Press Enter your sky.</p></li><li class="rv"><figure><img src="assets/flow/step-2.jpg" alt="A guide panel titled Your goals, as stars in the sky." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>2</span></p><h3>See how it works</h3><p>A short guide explains goals, sessions and stars. Press Add my first goal.</p></li><li class="rv"><figure><img src="assets/flow/step-3.jpg" alt="The Add a goal panel filled in with Learn the cello and three steps." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>3</span></p><h3>Add a goal and its steps</h3><p>Name the goal, say why it matters, and list the steps to get there.</p></li><li class="rv"><figure><img src="assets/flow/step-4.jpg" alt="The new constellation in the sky beside its goal panel listing three steps." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>4</span></p><h3>It becomes a constellation</h3><p>The goal appears in the sky. Each step is a star, and the goal is the brightest one.</p></li><li class="rv"><figure><img src="assets/flow/step-5.jpg" alt="The constellation with a fourth step, Find a teacher, added." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>5</span></p><h3>Add a step, and a star grows</h3><p>Type a new step in the goal panel. A thread grows out and a new star lights.</p></li><li class="rv"><figure><img src="assets/flow/step-6.jpg" alt="The Start a session panel with a step chosen and 25 minutes set." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>6</span></p><h3>Start a session</h3><p>Pick the goal, pick the step you will work on, and choose how long to give it.</p></li><li class="rv"><figure><img src="assets/flow/step-7.jpg" alt="The sky during a session, with the timer bar reading 19 minutes." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>7</span></p><h3>Work while it counts</h3><p>A quiet bar keeps the time and the plan in view. Press I’m done when you stop.</p></li><li class="rv"><figure><img src="assets/flow/step-8.jpg" alt="A card titled Nice work comparing 25 minutes planned with 19 minutes spent." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>8</span></p><h3>See planned beside spent</h3><p>Lodestar shows the time you planned next to the time you really spent.</p></li><li class="rv"><figure><img src="assets/flow/step-9.jpg" alt="The goal panel showing 19 minutes logged on the step Learn the scales." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>9</span></p><h3>The time is logged</h3><p>The minutes are saved on that step, and its star begins to fill.</p></li></ol>
+<h4 class="fh rv"><span>Flow 2</span>Finishing a step, then the whole goal</h4>
+<ol class="flow"><li class="rv"><figure><img src="assets/flow/b1.jpg" alt="The result card with the box ticked: Yes, Edit the cut is reached." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>1</span></p><h3>Say you reached the step</h3><p>When you stop a session, tick the box if that step is finished, then save.</p></li><li class="rv"><figure><img src="assets/flow/b2.jpg" alt="The goal panel showing three steps done in gold, with a note that a new star is lit." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>2</span></p><h3>Its star turns gold</h3><p>The step is marked done in the goal panel and its star lights up gold in the sky.</p></li><li class="rv"><figure><img src="assets/flow/b3.jpg" alt="The bottom of the goal panel with the button I reached this goal." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>3</span></p><h3>Mark the whole goal reached</h3><p>At the bottom of the goal panel, press I reached this goal.</p></li><li class="rv"><figure><img src="assets/flow/b4.jpg" alt="A card reading Goal reached: Finish my first short film." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>4</span></p><h3>Celebrate</h3><p>Lodestar shows how many days it took and how much real work went in.</p></li><li class="rv"><figure><img src="assets/flow/b5.jpg" alt="A sky titled Reached goals with two finished constellations." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>5</span></p><h3>It rests in the reached sky</h3><p>Finished goals move to their own sky, so the main sky only shows what is ahead.</p></li></ol>
+<h4 class="fh rv"><span>Flow 3</span>More you can do</h4>
+<ol class="flow"><li class="rv"><figure><img src="assets/flow/c1.jpg" alt="A session paused at 34 minutes with a Resume button." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>1</span></p><h3>Pause and resume</h3><p>Pause the timer if you step away. The bar tells you when you pass the time you planned.</p></li><li class="rv"><figure><img src="assets/flow/c2.jpg" alt="A form for adding an earlier session: Easy run by the river, 30 planned, 42 spent." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>2</span></p><h3>Log a session you did earlier</h3><p>Forgot to start the timer? Add what you did, the time you planned and the time you spent.</p></li><li class="rv"><figure><img src="assets/flow/c3.jpg" alt="A sessions table and averages with bars for planned and spent time." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>3</span></p><h3>See your averages</h3><p>Each kind of work shows planned beside spent, and what to plan next time.</p></li><li class="rv"><figure><img src="assets/flow/c4.jpg" alt="The sky with two constellations and the zoom and turn buttons." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>4</span></p><h3>Explore the sky</h3><p>Drag to move, zoom in and out, or turn the sundial by hand.</p></li><li class="rv"><figure><img src="assets/flow/c5.jpg" alt="A shooting star crossing the sky below a constellation." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>5</span></p><h3>Tap for a shooting star</h3><p>Tap any empty part of the sky and a shooting star crosses it.</p></li><li class="rv"><figure><img src="assets/flow/c6.jpg" alt="The goal panel asking: Remove it and its log? with Yes, remove it and Keep it." loading="lazy" width="1040" height="699"></figure><p class="fn"><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>6</span></p><h3>Remove a goal</h3><p>Remove a goal and its log from the bottom of its panel. Lodestar asks first.</p></li></ol>
+<div class="subh rv"><h3>Identity</h3><p>A name, a wordmark and an icon that belong to the research.</p></div>
+<div class="ident">
+<div class="wmbox rv"><img src="assets/wordmark.svg" alt="The Lodestar wordmark, with a small star inside the letter O, above the line: If not now, when?" width="760" height="250" loading="lazy"></div>
+<div class="phone rv" aria-label="The Lodestar icon as it would sit on a phone home screen"><i></i><i></i><i></i><i></i><i></i><span><img src="assets/icon-256.png" alt="" width="256" height="256" loading="lazy"><em>Lodestar</em></span><i></i><i></i></div>
+<div class="idtext rv">
+<p><b>Name.</b> A lodestar is a star you steer by. It comes from the Polynesian navigators in my research: the goal is the star, and the steps are how you get there.</p>
+<p><b>Wordmark.</b> Decorative capitals that feel carved, like the numerals on a sundial, with a four-point star set inside the O.</p>
+<p><b>Icon.</b> A clock face with one big star at its centre, two small stars and a crescent moon. I sketched it by hand, and Claude redrew it in the app’s colours.</p>
+</div>
+</div>
+<div class="subh rv"><h3>Explorations</h3></div>
+<div class="explore"><figure class="rv"><img src="assets/icon-sketch-1.jpg" alt="Icon exploration: Sketch 1. A star caught in orbit rings, with a trail." loading="lazy" width="600" height="600"><figcaption><b>Sketch 1</b>A star caught in orbit rings, with a trail.</figcaption></figure><figure class="rv"><img src="assets/icon-sketch-3.jpg" alt="Icon exploration: Sketch 2. Light streaking from a circle to a star." loading="lazy" width="600" height="600"><figcaption><b>Sketch 2</b>Light streaking from a circle to a star.</figcaption></figure><figure class="rv"><img src="assets/icon-sketch-2.jpg" alt="Icon exploration: Sketch 3. A star on a clock face, with two small stars and a moon." loading="lazy" width="600" height="600"><figcaption><b>Sketch 3</b>A star on a clock face, with two small stars and a moon.</figcaption></figure><figure class="rv final"><img src="assets/icon-256.png" alt="Icon exploration: Final. Sketch 3, redrawn in the app’s colours." loading="lazy" width="600" height="600"><figcaption><b>Final</b>Sketch 3, redrawn in the app’s colours.</figcaption></figure></div>
+<p class="whyicon rv"><b>Why this one</b>I chose this icon as I felt it most represented the product as a whole. It’s a clock that uses stars and constellations, what more would I need?</p>
+</div></section>
+
+<section id="reflection"><div class="wrap">
+<header class="sh rv"><p class="eyebrow"><span class="no">06</span><svg class="s4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12Q10 10 12 1Z"/></svg><span>Reflection and credits</span></p><h2>What worked, what did not</h2></header>
+<div class="three">
+<div class="slab c-teal rv"><p class="tag">What worked</p><p>What I feel like worked during my process was getting my initial references across to Claude. I provided Claude with references from my Are.na board and it created a product that was a combination of whatever I sent it.</p></div>
+<div class="slab c-rose rv"><p class="tag">What did not</p><p>What I feel like didn’t work as much was when I would give it commands that didn’t have much of a prompt. I wouldn’t get as much progress as I would if I clearly stated what I wanted, rather than having it do what it wanted.</p></div>
+<div class="slab c-lime rv"><p class="tag">What I would do next</p><p>What I would do next is get feedback from other users. Throughout the process of creating the project I would ask Claude at times to let me know if something was off, when I should have realized nothing is better than real human feedback.</p></div>
+</div>
+<div class="two">
+<div class="rv"><h3>How I used AI</h3><p>I designed Lodestar by writing prompts to Claude. Claude wrote the code for the app, drew the wordmark and redrew the icon from my hand sketch, looked up sources for three of my cultural examples, and built this website from my research. The interviews, the choice of examples, the direction of the design and the decisions about what to keep were mine.</p></div>
+<div class="rv"><h3>Links and credits</h3><p class="links"><a href="app/">Live demo</a><a href="https://github.com/des112-f26/des112-lodestar">GitHub repo</a><a href="https://www.are.na/ui-ux-uc-davis-v4s7pns60my/cultural-time">Are.na board</a></p><p>Thank you to Kirsten Nalangan, Quan Nguyen, Connor Kuang, Nathan Thongpasith, Jonathan Ung and Anthony Nguyen for their time. Typefaces: GFS Neohellenic and Cinzel Decorative, from Google Fonts.</p></div>
+</div>
+</div></section>
+</main>
+<dialog class="zoom" aria-label="Larger image"><button type="button" class="zx" aria-label="Close the larger image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt=""><p class="zc"></p></dialog>
+<footer><div class="wrap"><img src="assets/wordmark-plain.svg" alt="" width="700" height="190" loading="lazy"><p class="motto">If not now, when?</p><p class="fine">Lodestar · Justin Soungpanya · DES 112, UC Davis · Fall 2026</p></div></footer>
+<script>
+(function () {
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the night sky behind everything: drawn once, and again if the window changes size
+  var sky = document.getElementById('sky');
+  function stars() {
+    var d = Math.min(2, window.devicePixelRatio || 1), w = window.innerWidth, h = window.innerHeight;
+    sky.width = w * d; sky.height = h * d;
+    var c = sky.getContext('2d'); if (!c) return;
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+    var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    var n = Math.round((w * h) / 4200);
+    for (var i = 0; i < n; i++) {
+      var x = rnd() * w, y = rnd() * h, r = rnd() < 0.86 ? 0.5 + rnd() * 0.6 : 1 + rnd() * 0.9, a = 0.25 + rnd() * 0.6;
+      c.fillStyle = (rnd() < 0.2 ? 'rgba(190,180,255,' : 'rgba(225,230,255,') + a.toFixed(2) + ')';
+      c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+    }
+    // a few four-pointed ones
+    for (var j = 0; j < Math.max(6, n / 40); j++) {
+      var sx = rnd() * w, sy = rnd() * h, R = 3 + rnd() * 4, k = R * 0.16;
+      c.fillStyle = 'rgba(240,242,255,' + (0.35 + rnd() * 0.4).toFixed(2) + ')';
+      c.beginPath(); c.moveTo(sx, sy - R);
+      c.quadraticCurveTo(sx + k, sy - k, sx + R, sy); c.quadraticCurveTo(sx + k, sy + k, sx, sy + R);
+      c.quadraticCurveTo(sx - k, sy + k, sx - R, sy); c.quadraticCurveTo(sx - k, sy - k, sx, sy - R); c.fill();
+    }
+  }
+  var rt; stars();
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(stars, 180); });
+
+  // the thread along the top bar, and which star of the page's constellation is lit
+  var fill = document.querySelector('.prog i'), tip = document.querySelector('.prog .s4');
+  var secs = [].slice.call(document.querySelectorAll('main section[id]'));
+  var links = [].slice.call(document.querySelectorAll('.rail a, .bar nav a'));
+  var ticking = false;
+  function travel() {
+    ticking = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight, p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    fill.style.width = (p * 100).toFixed(2) + '%'; tip.style.left = (p * 100).toFixed(2) + '%';
+    var cur = secs[0].id, line = window.innerHeight * 0.42;
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top <= line) cur = s.id; });
+    links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + cur); });
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(travel); } }, { passive: true });
+  travel();
+
+  // things arrive as you reach them
+  var rv = [].slice.call(document.querySelectorAll('.rv'));
+  if (calm || !('IntersectionObserver' in window)) rv.forEach(function (el) { el.classList.add('in'); });
+  else {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    rv.forEach(function (el) { io.observe(el); });
+  }
+
+  // press a picture to see it larger
+  var dlg = document.querySelector('dialog.zoom');
+  if (dlg && dlg.showModal) {
+    var big = dlg.querySelector('img'), cap = dlg.querySelector('.zc');
+    [].slice.call(document.querySelectorAll('.flow img, .hand img, .explore img')).forEach(function (im) {
+      var li = im.closest('li, article') || im.closest('figure'), h = li && li.querySelector('h3'), fc = li && li.querySelector('figcaption b');
+      var title = h ? h.textContent : fc ? fc.textContent : '';
+      im.classList.add('zoomable'); im.tabIndex = 0; im.setAttribute('role', 'button'); im.setAttribute('aria-label', 'See larger: ' + (title || im.alt));
+      function open() { big.src = im.currentSrc || im.src; big.alt = im.alt; cap.innerHTML = ''; if (title) { var b = document.createElement('b'); b.textContent = title; cap.appendChild(b); } dlg.showModal(); }
+      im.addEventListener('click', open);
+      im.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    dlg.querySelector('.zx').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  }
+
+  // chronos: the clock that counts, and how much of today is left
+  var clock = document.getElementById('clock'), pct = document.getElementById('pct');
+  function two(v) { return (v < 10 ? '0' : '') + v; }
+  function tick() {
+    var t = new Date(), s = t.getHours() * 3600 + t.getMinutes() * 60 + t.getSeconds();
+    if (clock) clock.textContent = two(t.getHours()) + ':' + two(t.getMinutes()) + ':' + two(t.getSeconds());
+    if (pct) pct.textContent = Math.max(1, Math.round((1 - s / 86400) * 100)) + '%';
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+</script>
+</body>
+</html>
