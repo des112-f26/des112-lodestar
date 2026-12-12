@@ -12,7 +12,7 @@
 <style>
 body{margin:0;background:#02061A}
 a{color:rgb(var(--ui))}a:hover{color:#FFFFFF}
-.sky{--fd:'Cinzel Decorative','Cinzel',Georgia,serif;--ft:'GFS Neohellenic','Trebuchet MS',sans-serif;--fl:'GFS Neohellenic','Trebuchet MS',sans-serif;--fb:'GFS Neohellenic','Trebuchet MS',sans-serif;font-synthesis:none;font-variant-numeric:lining-nums;--ui:206,216,255;--gc:206,216,255;--gcl:226,232,255;position:relative;height:100vh;height:100dvh;min-height:600px;min-height:min(600px,100dvh);overflow:hidden;background:#02061A radial-gradient(ellipse 120% 90% at 50% 38%,#0A1036 0%,#060A26 45%,#02030E 100%);color:#ECEFFC;font-family:var(--fb);font-size:18px;line-height:1.35;-webkit-tap-highlight-color:transparent}
+.sky{--fd:'Cinzel Decorative','Cinzel',Georgia,serif;--ft:'GFS Neohellenic','Trebuchet MS',sans-serif;--fl:'GFS Neohellenic','Trebuchet MS',sans-serif;--fb:'GFS Neohellenic','Trebuchet MS',sans-serif;font-synthesis:none;font-variant-numeric:lining-nums;--ui:206,216,255;--gc:206,216,255;--gcl:226,232,255;position:relative;height:100vh;height:var(--app-h,100dvh);min-height:600px;min-height:min(600px,var(--app-h,100dvh));overflow:hidden;background:#02061A radial-gradient(ellipse 120% 90% at 50% 38%,#0A1036 0%,#060A26 45%,#02030E 100%);color:#ECEFFC;font-family:var(--fb);font-size:18px;line-height:1.35;-webkit-tap-highlight-color:transparent}
 .sky *{box-sizing:border-box}
 .sky{word-spacing:-.14em}
 .sky.t-gilda,.sky.t-forum,.sky.t-cinzel{word-spacing:normal}
@@ -543,7 +543,7 @@ input[type=date].in{color-scheme:dark}
 .acts{width:100%}
 .acts .btn{flex:1 1 150px}
 .pill{top:150px}
-.panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:62%;border-radius:22px;padding:18px 18px 24px;gap:14px}
+.panel{top:8px;left:8px;right:8px;bottom:8px;width:auto;height:auto;border-radius:22px;padding:18px 18px calc(28px + env(safe-area-inset-bottom,0px));gap:14px}
 .ptitle{font-size:24px}
 .facts{gap:6px}
 .fact{padding:9px 9px 8px}
@@ -4874,5 +4874,5 @@ class Component extends DCLogic {
   }
 }
 </script>
-<script>(function(){function fix(){[document.querySelector(".sky"),document.getElementById("root"),document.body,document.documentElement].forEach(function(s){if(s&&(s.scrollTop||s.scrollLeft)){s.scrollTop=0;s.scrollLeft=0}})}function fixAll(){fix();var vv=window.visualViewport;if((!vv||vv.height>=window.innerHeight-1)&&(window.scrollY||window.scrollX))window.scrollTo(0,0)}document.addEventListener("scroll",function(e){var t=e.target;if(t===document||t===document.body||t===document.documentElement||(t&&(t.id==="root"||(t.classList&&t.classList.contains("sky")))))fix()},true);document.addEventListener("focusout",function(){setTimeout(fixAll,60)});window.addEventListener("orientationchange",function(){setTimeout(fixAll,300)});if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){setTimeout(fixAll,60)})})();</script></body>
+<script>(function(){function fix(){[document.querySelector(".sky"),document.getElementById("root"),document.body,document.documentElement].forEach(function(s){if(s&&(s.scrollTop||s.scrollLeft)){s.scrollTop=0;s.scrollLeft=0}})}function fixAll(){fix();var vv=window.visualViewport;if((!vv||vv.height>=window.innerHeight-1)&&(window.scrollY||window.scrollX))window.scrollTo(0,0)}function setH(){var vv=window.visualViewport,h=window.innerHeight;if(vv&&Math.abs(vv.scale-1)<0.01)h=Math.min(h,vv.height);if(h>0)document.documentElement.style.setProperty("--app-h",Math.round(h)+"px")}setH();window.addEventListener("resize",setH);if(window.visualViewport)window.visualViewport.addEventListener("resize",setH);document.addEventListener("scroll",function(e){var t=e.target;if(t===document||t===document.body||t===document.documentElement||(t&&(t.id==="root"||(t.classList&&t.classList.contains("sky")))))fix()},true);document.addEventListener("focusout",function(){setTimeout(fixAll,60)});window.addEventListener("orientationchange",function(){setTimeout(fixAll,300)});if(window.visualViewport)window.visualViewport.addEventListener("resize",function(){setTimeout(fixAll,60)})})();</script></body>
 </html>
